@@ -1,216 +1,175 @@
 ---
 name: image-editing
-description: "Finish generated ad images with deterministic post-production: render headline/claim/CTA text with the real brand fonts, restore garbled product labels from official packshots, draw pills and dashed emblems as vectors, and QC every text region at 100% zoom. Use after image-generation whenever an ad still has empty overlay zones or garbled fine print; never ask the image model to render text."
+description: "Complete ad images as ONE natural AI-model output: edit the approved scene with the image model so headline, claims, pills, CTA and product labels are rendered by the model itself in a single pass — exact copy in the prompt, brand tokens as guidance, retry-and-pick-best for garble. Pillow is QC-only (zoom, measure, compare); never composite text or label crops onto the deliverable."
 ---
 
-# Image Editing — deterministic ad finishing
+# Image Editing — complete ads in one model output
 
-Packaged by Monica (Dermally Team) 2026-12-03 from the proven limits of
-wan2.7-image-pro in batches 2–3: the model garbles fine print and even product
-names, and retries drift identity colors. The fix is not another generate —
-it is post-production with real fonts, real label artwork, and vector shapes.
+Revised by Monica (Dermally Team) 2026-12-04 on the person's explicit
+correction: the v3.1 Pillow overlay (font-rendered text + packshot label
+crops pasted onto the scene) looked **unnatural — visible double layering**.
+The deliverable must be the AI image model's own output, complete with all
+wording and labels, integrated naturally in one pass.
+
+Supersedes the 2026-12-03 deterministic-overlay version (commit `98c3621`).
 
 Canonical source: https://github.com/tansilandre/manse-currated-skills/tree/main/skills/image-editing
 
 ## 1. Hard rules
 
-1. **Text is never generated.** Headlines, claims, pills, CTA, emblem values,
-   logos: rendered with font files / drawn as vectors / composited from brand
-   assets. The image model only produces scenes without text.
-2. **Labels are restored, not re-imagined.** Garbled label areas are covered
-   with crops of the official packshot (`assets/packshot-*.jpg`), aligned to
-   the label plane. Product identity stays byte-faithful to the packshot.
-3. **Claims only from the brandkit whitelist.** For Dermally baby line:
+1. **One model output = the deliverable.** All text (headline, claims, pills,
+   CTA, emblem values, tagline) and all product labels are rendered by the
+   image model inside the scene. No post-hoc text layer, no pasted label
+   crop, no vector pill drawn on top. If it is not in the model output, it
+   is not in the ad.
+2. **Pillow is QC-only.** Allowed: zoom crops, pixel measurement,
+   side-by-side comparisons, sha256 logs. Forbidden: drawing, writing,
+   pasting or compositing anything onto a delivered image.
+3. **Edit, don't restart, when a scene is already approved.** Use
+   `bl image edit` with the approved base image + the official packshot(s)
+   as multi-image input, so composition and product identity carry over.
+   Full regeneration (`bl image generate`) only when the brief has no
+   approved base (e.g. a text-free illustration concept).
+4. **Claims only from the brandkit whitelist.** For Dermally baby line:
    `pH 5.5`, `Allantoin & Squalane`, `teruji dermatologis`, tagline
    `healthy skin from day one`, pill `For sensitive, delicate skin`.
    Competitor claims, discounts, ratings from references are forbidden.
-4. **New version = new file.** Never overwrite the base image or any earlier
-   batch (workplace-tidy). Keep the editing script, a QC note, and zoom crops.
-5. Generative edits (`bl image edit`) are allowed ONLY for non-text scene
-   fixes, following the `image-generation` skill rules (packshot-only i2i
-   input, `--prompt-extend false`, `--watermark false`,
-   `env -u DASHSCOPE_API_KEY`, `--size` pixels `W*H`). If a fix can be done
-   deterministically, do it deterministically.
+5. **New version = new file.** Never overwrite the base image or any earlier
+   batch (workplace-tidy). Keep every attempt, the prompts, and an honest QC note.
+6. **Reference images are style guides only** — never an i2i input except the
+   brand's own packshots and the team's own approved base images.
 
 ## 2. Inputs to read first
 
 - Brandkit root (Dermally: `/Users/manse/Documents/Dermally_Demo/0_Source/dermally-brandkit`):
-  - `01-general/brand-guidelines.md` — voice, claims, label anatomy (§ kemasan).
-  - `02-image-generation/image-generation-brandkit.md` §6 — overlay rules.
-  - `assets/brand-tokens.css` — colors, fonts, radii, safe margin (source of truth; do not hardcode hex).
-  - `assets/fonts/` — Wavehaus-128Bold.otf, Gotham_*.otf, DMSans-*.woff2.
-  - `assets/packshot-gentle-wash.jpg`, `assets/packshot-lotion.jpg`,
-    `assets/logo-main.png`, `assets/logo-main-white.png`, `assets/logo-baby-label.png`.
-- The base image + its QC notes (which zones are empty, which labels garble).
+  - `01-general/brand-guidelines.md` — voice, claims, label anatomy.
+  - `02-image-generation/image-generation-brandkit.md` §6 — text/overlay rules
+    (now executed BY the model, not by Pillow).
+  - `assets/brand-tokens.css` — colors, fonts, radii, safe margin: translate
+    these into prompt language (hex values, type roles, placement).
+  - `assets/packshot-gentle-wash.jpg`, `assets/packshot-lotion.jpg` — the
+    product-identity inputs for i2i; the label the model must reproduce.
+- The approved base image + its QC notes (which zones need text, which
+  labels garbled in the earlier pass).
 
-## 3. Toolchain (verified on this machine 2026-12-03)
+## 3. Toolchain (verified on this machine)
 
-- `python3` + **Pillow 11.3** (`from PIL import Image, ImageDraw, ImageFont, ImageFilter`).
-- **fontTools + brotli** present — needed because Pillow cannot read `.woff2`.
-- Work in the task's design folder; cache converted fonts there, never edit `0_Source`.
+`bl` (Bailian CLI), profile `token-plan`, model `wan2.7-image-pro` —
+verified live for `bl image generate` and `bl image edit` (multi-image i2i,
+local paths auto-upload).
 
-### Font prep (run once per task)
-
-```python
-from fontTools.ttLib import TTFont
-from pathlib import Path
-
-SRC = Path("/Users/manse/Documents/Dermally_Demo/0_Source/dermally-brandkit/assets/fonts")
-CACHE = Path("./fonts-cache"); CACHE.mkdir(exist_ok=True)
-for w in ["DMSans-400", "DMSans-500", "DMSans-700"]:
-    f = TTFont(SRC / f"{w}.woff2")
-    f.flavor = None
-    f.save(CACHE / f"{w}.ttf")
-# OTF loads directly:
-# ImageFont.truetype(str(SRC / "Wavehaus-128Bold.otf"), size)
-# ImageFont.truetype(str(SRC / "Gotham_Medium.otf"), size)
+```bash
+env -u DASHSCOPE_API_KEY \
+BAILIAN_CALLER_TYPE=agent BAILIAN_CALLER_NAME=qwen-code \
+BAILIAN_SKILL_NAME=bailian-gen BAILIAN_SKILL_VERSION=<version> \
+bl image edit --config token-plan --model wan2.7-image-pro \
+  --image <base.png> --image <packshot.jpg> \
+  --prompt "<exact-copy prompt, see §4>" \
+  --prompt-extend false --watermark false --size 1024*1280
 ```
 
-Type roles (brand-tokens.css): display/headline/product name = **Wavehaus 128 Bold**;
-nav/subheading/label = **Gotham**; body = **DM Sans** (≥24px at 1080 width, scale
-proportionally for other canvas sizes).
+Pitfalls (proven across 17+ Dermally generations):
+- `--prompt-extend false` always: the default rewrites the prompt and can
+  replace the product design. With it off, product shape and main label
+  text are preserved from the packshot input.
+- Env `DASHSCOPE_API_KEY` present → `429 Throttling.AllocationQuota`;
+  always `env -u DASHSCOPE_API_KEY` so the key resolves from config.
+- `--size` is pixels `W*H` (e.g. `1024*1280`); ratios like `4:5` are rejected.
+- Shell timeout ≥ 600000 ms per call; one generate at a time.
+- Known limit: fine print and even product names can garble; retries can
+  drift identity colors (cap blue → terracotta) or drop motifs. §5 handles this.
 
-### Brand tokens quick reference (always re-read the CSS for exact values)
+## 4. Prompt recipe — exact copy, model-rendered
 
-| Token | Hex | Use |
-|---|---|---|
-| terracotta | #B34E33 | headline on light bg, emblem stroke, logo |
-| rust | #A33118 | CTA button |
-| cream | #FFEBD2 | soft panels |
-| steel | #7A9BB6 | baby-line pills, wordmark, bands |
-| powder | #B2CDD8 | campaign backdrop |
-| capblue | #7AB1CF | baby packaging cap |
-| sand / mist | #E2CAB0 / #EADED2 | photo neutrals |
+Write the prompt so the model renders the FINAL ad, text included:
 
-Shapes: pill radius = height/2 (999px), block 20px, card 10px.
-Safe margin: 80px at 1080×1350 — scale with canvas width (`margin = 80 * W / 1080`).
-Headline: terracotta on light backgrounds, white on terracotta; baby line uses steel pills.
+1. **Scene lock.** Describe the base composition to preserve (bands, props,
+   lighting, palette) and state that product shape, cap color and label
+   anatomy must match the packshot input exactly.
+2. **Exact strings in quotes.** Every wording the ad must show, verbatim,
+   with its placement, relative size and color, e.g.:
+   - Headline top zone, large bold display type, terracotta `#B34E33`:
+     "Lembut dari Hari Pertama".
+   - Steel `#7A9BB6` rounded pill, white text: "pH 5.5".
+   - CTA bottom, rust `#A33118` button, white text: "COBA SEKARANG".
+3. **Few words, big type.** Model text fidelity drops with word count and
+   small sizes. Headline ≤ 6 words; pills ≤ 4 words; skip micro-copy the
+   model cannot render cleanly — a shorter honest claim beats a garbled
+   long one. Label microtext: ask for the packshot label as-is (the i2i
+   input carries it); do not re-type ingredients lists into the prompt.
+4. **Type roles in words** (model has no font files): headline = bold
+   geometric display (Wavehaus-like); labels/nav = clean grotesque
+   (Gotham-like); body = humanist sans (DM Sans-like). Colors as hex.
+5. **Negative list.** No watermark, no extra text beyond the listed strings,
+   no competitor brands, no ratings/stars, no "THUMBNAIL" header, no
+   marketing overlays copied from packshot artwork.
+6. Keep safe margin in the prompt: text stays `80 * W / 1080` px inside
+   every edge (brand-tokens.css).
 
-## 4. Overlay recipes (Pillow)
+Save each prompt verbatim in `prompts/NN.txt` next to the attempts.
 
-### 4.1 Text block
+## 5. Garble strategy — retry and pick best, never layer
 
-```python
-from PIL import Image, ImageDraw, ImageFont
+Per image, budget up to 3 attempts:
 
-base = Image.open("base.png").convert("RGBA")
-layer = Image.new("RGBA", base.size, (0, 0, 0, 0))
-d = ImageDraw.Draw(layer)
-font = ImageFont.truetype(str(SRC / "Wavehaus-128Bold.otf"), 96)
-d.text((x, y), "Judul Headline", font=font, fill="#B34E33")
-out = Image.alpha_composite(base, layer)
-```
+1. Attempt 1 with the full exact-copy prompt.
+2. Zoom every text region at 100% (Pillow crop → view). Judge: spelling
+   exact? identity intact (cap color, logo, label anatomy)? motifs present?
+3. If garble: retry with a TIGHTENED prompt — fewer words, larger requested
+   type, the garbled string repeated once more in quotes, everything else
+   unchanged. If a retry fixes text but drifts identity (e.g. cap color),
+   REJECT the retry and keep the identity-correct attempt.
+4. Pick the best attempt as final. If fine print still garbles after the
+   budget: simplify the copy (drop the micro-line, keep the whitelist
+   claim) and regenerate — or deliver the cleanest attempt and record the
+   residual limitation honestly in the QC note. **Never "fix" it by
+   pasting text or a label crop on top.** That is the failure mode this
+   revision exists to prevent.
 
-Center with `d.textbbox((0, 0), text, font=font)`; wrap long copy word-by-word
-measuring with `textlength`. Keep every text box inside the safe margin and
-inside the empty zone the base image reserved (check the QC notes).
+## 6. Copy rules
 
-### 4.2 Pill (steel for baby line)
+- Bahasa Indonesia, hangat–menenangkan–edukatif (brand voice); bilingual
+  ID–EN only where the brandkit shows it (pill/tagline).
+- Every number/claim traceable to the brandkit. Baby line: pH 5.5 (never
+  3.8 — that is the intimate line). No competitor claims, discounts,
+  ratings, or stats invented from references.
+- CTA verb-first ("Coba Sekarang", "Lihat Rutinitasnya"). Write the exact
+  copy list into the QC note so it can be audited against the brandkit.
 
-```python
-def pill(d, box, fill, text=None, font=None, text_fill="#FFFFFF"):
-    x0, y0, x1, y1 = box
-    d.rounded_rectangle(box, radius=(y1 - y0) / 2, fill=fill)
-    if text:
-        bb = d.textbbox((0, 0), text, font=font)
-        tw, th = bb[2] - bb[0], bb[3] - bb[1]
-        d.text((x0 + (x1 - x0 - tw) / 2 - bb[0],
-                y0 + (y1 - y0 - th) / 2 - bb[1]), text, font=font, fill=text_fill)
-```
-
-### 4.3 Dashed emblem circle (terracotta stroke, value inside)
-
-```python
-import math
-
-def dashed_circle(d, cx, cy, r, stroke="#B34E33", width=6, dashes=28, gap=0.35):
-    step = 360 / dashes
-    for i in range(dashes):
-        a0 = i * step + step * gap / 2
-        a1 = (i + 1) * step - step * gap / 2
-        d.arc([cx - r, cy - r, cx + r, cy + r], a0, a1, fill=stroke, width=width)
-# then center "pH 5.5" inside with Wavehaus, terracotta.
-```
-
-Dashed arc motif (batch 3 image 01 lost it in a retry): same `d.arc` segments
-along the intended path — vector, crisp at any zoom.
-
-### 4.4 Label restoration from the official packshot
-
-The garbled area is covered with the real label artwork:
-
-```python
-pack = Image.open(".../assets/packshot-lotion.jpg").convert("RGBA")
-label = pack.crop((lx0, ly0, lx1, ly1))          # measure on the packshot itself
-label = label.resize((tw, th), Image.LANCZOS)    # target area on the base image
-
-# feathered mask so edges blend into the tube shading
-mask = Image.new("L", label.size, 0)
-ImageDraw.Draw(mask).rounded_rectangle([2, 2, tw - 3, th - 3], radius=6, fill=255)
-mask = mask.filter(ImageFilter.GaussianBlur(2))
-base.paste(label, (tx, ty), mask)
-```
-
-Rules:
-- Crop coordinates are measured on the packshot (open it, zoom, note the label
-  bounds). The restored label must show the full anatomy: line logo → mascot →
-  product name → rule → micro claims → blue pill → dashed pH emblem → tagline.
-- If the label plane in the scene is tilted, use a quad (perspective) transform
-  instead of a plain resize: `label.transform((tw, th), Image.QUAD, coeffs,
-  Image.BICUBIC)` with coefficients solved from the four corner
-  correspondences (source rect → destination quad). Verify corners visually.
-- Match lighting: if the scene is darker/warmer than the packshot, apply a
-  subtle `ImageEnhance.Brightness/Color` on the crop only, never on the text.
-- Product name must end up exactly as on the packshot (batch 3 lesson:
-  "Daily Molsturizing Lotion" garble in image 05 is fixed this way, not by retry).
-
-### 4.5 Logo
-
-Composite `assets/logo-main.png` (or `-white.png` on dark/terracotta) with its
-alpha channel; scale with LANCZOS; never redraw or generate a logo.
-
-## 5. Copy rules
-
-- Bahasa Indonesia, hangat–menenangkan–edukatif (brand voice); bilingual ID–EN
-  only where the brandkit shows it (pill/tagline).
-- Every number/claim traceable to the brandkit. Baby line: pH 5.5 (never 3.8 —
-  that is the intimate line). No competitor claims, discounts, ratings, or
-  "30% thinner"-style stats from references.
-- Headline short (≤6 words ideally), body ≥24px-equivalent, CTA verb-first
-  ("Coba Sekarang", "Lihat Rutinitasnya"). Write the copy into the QC note so
-  it can be audited against the brandkit.
-
-## 6. QC gate (mandatory, per finished image)
+## 7. QC gate (mandatory, per finished image)
 
 | Gate | Check | Evidence |
 |---|---|---|
-| T1 | Every text region crisp and readable at 100% zoom; zero garble | zoom crops saved in `qc/` |
-| T2 | Spelling exact vs brandkit/packshot: product names, claims, tagline, pill | side-by-side crop of packshot label vs restored label |
-| T3 | Fonts/colors/radii per brand-tokens.css; ≤2 saturated accents; safe margin kept | token values listed in QC note |
-| T4 | No text over busy imagery; contrast readable; overlay zones from the base respected | full-image review |
-| T5 | Base image and earlier batches untouched (sha256 before/after); new-version filenames | sha256 log |
+| T1 | Every text region crisp and readable at 100% zoom; zero garble in the delivered attempt | zoom crops saved in `qc/` |
+| T2 | Spelling exact vs brandkit/packshot: product names, claims, tagline, pill | side-by-side crop of packshot label vs model-rendered label |
+| T3 | Palette/type roles/radii per brand-tokens.css; ≤2 saturated accents; safe margin kept | token values listed in QC note |
+| T4 | Natural integration: text sits in the scene lighting/perspective, no paste seams, no double layering, no text over busy imagery | full-image review |
+| T5 | Base image and earlier batches untouched (sha256 before/after); new-version filenames; all attempts kept | sha256 log |
 
-One FAIL = fix before delivery. Never deliver an image with generated or
-garbled text and call it final.
+One FAIL = fix (retry per §5) before delivery. If a limitation survives the
+retry budget, record it honestly — never hide it and never layer over it.
 
-## 7. Output convention (workplace-tidy)
+## 8. Output convention (workplace-tidy)
 
-- New version folder, e.g. `3_Design/BabySkin_Ads_v3_1/` for a revision of v3 —
-  never overwrite the base folder.
-- Files: `<Brand>_<Campaign>_v3_1_01_<Concept>.png` … plus the editing script(s)
-  (`overlay.py` or per-image scripts), `fonts-cache/`, `qc/` zoom crops, and
-  `YYYY-MM-DD_<Campaign>_v3_1_QC.md` (honest: what was restored, what copy was
-  written, gate results, anything still limited).
+- New version folder, e.g. `3_Design/BabySkin_Ads_v3_2/` for a revision of
+  v3.1 — never overwrite the base folder.
+- Files: `<Brand>_<Campaign>_v3_2_01_<Concept>.png` … plus `prompts/`,
+  every attempt (`_a1/_a2/_a3`), `qc/` zoom crops, and
+  `YYYY-MM-DD_<Campaign>_v3_2_QC.md` (honest: exact copy rendered, attempts
+  and why each was picked/rejected, gate results, residual limitations).
+- No overlay scripts in the deliverable folder — there is no overlay step.
 - Attach the finished images where the team coordinates; `99_Output` only
   after the person approves.
 
-## 8. Provenance
+## 9. Provenance
 
-- Lessons encoded: Dermally batches 2–3 (2026-12-03) — fine-print garble in
-  4/5 images despite retries; retry identity drift (cap color); packshot
-  marketing overlays copied unless excluded; empty overlay zones by design.
-- Verified toolchain: Pillow 11.3.0, fontTools + brotli on the team machine;
-  brandkit fonts/assets as listed in §2.
+- 2026-12-03 v1 (commit `98c3621`): deterministic Pillow overlay + packshot
+  label restore, born from wan2.7-image-pro garble in batches 2–3.
+- 2026-12-04 v2 (this revision): the person reviewed the approved v3.1
+  finals and found the text/label layering unnatural ("i can see the
+  layering of text and label is not natural. we should use the ai image
+  model output. no need to double layering on that. fix it and fix the
+  skill."). Rule now: one natural model output; Pillow demoted to QC-only.
 - Companion skills: `image-generation` (scene generation), `brandkit`
-  (brand system), `visual-reference-sourcing` (reference QC), `workplace-tidy`
-  (file hygiene).
+  (brand system), `visual-reference-sourcing` (reference QC),
+  `workplace-tidy` (file hygiene).
