@@ -14,6 +14,14 @@ Setiap skill ada di `skills/<nama>/` dan bisa di-import langsung ke bot Seira da
 | `market-research` | Ross | TAM/SAM/SOM dua arah + rekonsiliasi, segmentasi, triangulasi demand, audit survei | [borghei/Claude-Skills research-ops](https://github.com/borghei/Claude-Skills/tree/main/research-ops/market-research) | MIT + Commons Clause |
 | `product-research` | Ross | Discovery: pilih metode, screener, panduan wawancara, skor bukti jadi insight | [borghei/Claude-Skills research-ops](https://github.com/borghei/Claude-Skills/tree/main/research-ops/product-research) | MIT + Commons Clause |
 | `synthetic-buyer-panel` | Ross | Panel pembeli simulasi: buy rate, objection, koridor harga (directional, bukan bukti demand nyata) | [borghei/Claude-Skills research-ops](https://github.com/borghei/Claude-Skills/tree/main/research-ops/synthetic-buyer-panel) | MIT + Commons Clause |
+| `video-studio-ops` | Joey, Rachel, Chandler, Gunther, Janice | SOP studio video: peran, tiga gate, jalur idea-to-publish, kontrak task, worktree, cap fix round, retro | [buildwithyerke.com](https://buildwithyerke.com/systems/video-studio/) (diekstrak) | MIT |
+| `video-script-director` | Rachel | Cek fakta primer → script tiga beat → storyboard hook 0–3 s → material list → teks per network | [buildwithyerke.com](https://buildwithyerke.com/guides/paper-reels-script/) (diekstrak) | MIT |
+| `remotion-video-build` | Chandler | Scene dari satu reference clip, aturan craft, daftar larangan, sound by event, cek stills | [buildwithyerke.com](https://buildwithyerke.com/guides/paper-reels-build/) (diekstrak) | MIT |
+| `video-qc-checklist` | Janice | Checklist QC satu halaman + cara memberi verdict dan memblokir hanya dengan bukti | [buildwithyerke.com](https://buildwithyerke.com/downloads/free-preview-paper-videos.txt) (diekstrak) | MIT |
+| `video-release-publish` | Gunther | Cover dari render, master A/B, post text per network, lisensi musik, retro | [buildwithyerke.com](https://buildwithyerke.com/guides/paper-reels-review-release/) (diekstrak) | MIT |
+| `product-ads-reel` | Rachel, Chandler | Format iklan produk vertikal 15–30 s: hook 1.5 s, satu benefit, satu CTA, klaim whitelist brand | [buildwithyerke.com](https://buildwithyerke.com/guides/paper-reels-script/) (diadaptasi) | MIT |
+| `video-word-timings` | Chandler | whisper.cpp → word list, koreksi nama, deteksi kata hilang/ganda, turunkan durasi shot | [buildwithyerke.com](https://buildwithyerke.com/downloads/free-preview-paper-videos.txt) (diekstrak) | MIT |
+| `video-worktree-hygiene` | Joey | Satu video = satu folder = satu branch = satu worktree; merge dan bersih-bersih setelah publish | [buildwithyerke.com](https://buildwithyerke.com/guides/parallel-workers-own-worktree/) (diekstrak) | MIT |
 
 ## Cara pasang di Seira
 
