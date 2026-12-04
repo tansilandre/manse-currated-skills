@@ -1,0 +1,11 @@
+# Project: [project name]
+
+## Ground rules
+- File names: `Topic_Name_v1.0.ext` (Title_Case, underscores, no spaces). Dated items: `YYYY-MM-DD_Topic_Name.ext`.
+- Never edit, rename, move or delete anything in `0_Source/`. To work on it, copy it into a working folder first.
+- A new version is a new file (v1.0 to v1.1). Never overwrite an old version.
+- `99_Output/` holds finished files only, ready to send, with the project name as prefix.
+- Scratch and temp files never go in the project root.
+
+## Folders
+0_Source (raw, untouched) · 1_[stage] · 2_[stage] · 3_[stage] · 99_Output (final)

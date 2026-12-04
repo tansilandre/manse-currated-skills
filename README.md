@@ -7,7 +7,7 @@ Setiap skill ada di `skills/<nama>/` dan bisa di-import langsung ke bot Seira da
 
 | Skill | Dipakai oleh | Isi | Sumber | Lisensi |
 |---|---|---|---|---|
-| `workplace-tidy` | Monica, Ross, Phoebe (wajib semua bot) | Struktur folder kerja rapi, versi lama tidak tertimpa | [tansilandre/workplace-tidy](https://github.com/tansilandre/workplace-tidy) | MIT |
+| `workplace-tidy` | Monica, Ross, Phoebe, Joey, Script Director, Video Editor, Gunther, Janice (wajib semua bot) | Struktur folder kerja rapi, versi lama tidak tertimpa | [tansilandre/workplace-tidy](https://github.com/tansilandre/workplace-tidy) | MIT |
 | `brandkit` | Ross | Brand-guidelines board, logo system, identity deck, template brand — Ross edition | [nexu-io/open-design](https://github.com/nexu-io/open-design/blob/main/skills/brandkit/SKILL.md) (diadaptasi) | MIT |
 | `copywriting` | Ross | Copywriting hook Indonesia, riset dulu (voice of customer, kompetitor, angka bersumber), blacklist AI-tells | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills/blob/main/skills/copywriting/SKILL.md) (diadaptasi) | MIT |
 | `image-generation` | Phoebe | Workflow bl CLI (Bailian) wan2.7-image-pro: i2i default, recreate-don't-copy, product fidelity, render-inspect-attach | Buatan tim sendiri (dikemas Monica dari kerja image terverifikasi) | — |
