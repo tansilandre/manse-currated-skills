@@ -140,7 +140,12 @@ def check_skills(codex_home: Path) -> tuple[list[dict], dict]:
 
     rows = []
     for group, names in (("core", CORE), ("image", IMAGE), ("video", VIDEO)):
-        wanted = [n for n in names if n in expected or group == "core"]
+        in_manifest = [n for n in names if n in expected]
+        if group != "core" and manifest and not in_manifest and all(where(n) is None for n in names):
+            rows.append({"item": f"skill {group}", "status": "NOT INSTALLED",
+                         "detail": f"bundle {group} tidak dipasang (jalankan installer dengan --only {group})"})
+            continue
+        wanted = names
         missing = [n for n in wanted if where(n) is None]
         status = "OK" if not missing else ("MISSING" if len(missing) == len(wanted) else "PARTIAL")
         detail = f"{len(wanted) - len(missing)}/{len(wanted)} terpasang"
@@ -266,8 +271,14 @@ def next_steps(tools, login, skills, structure, brand, v) -> list[str]:
     steps = []
     if any(r["status"] != "OK" for r in structure if r["item"] != "root rapi"):
         steps.append("Bangun struktur studio: jalankan installer dengan opsi studio (lihat README repo).")
-    if any(r["status"] in {"MISSING", "PARTIAL"} for r in skills):
+    if any(r["status"] in {"MISSING", "PARTIAL"} for r in skills if r["item"] != "skill sistem imagegen"):
         steps.append("Pasang ulang skill: jalankan lagi installer dari README repo.")
+    for r in skills:
+        if r["item"] == "skill sistem imagegen" and r["status"] != "OK":
+            steps.append("Skill bawaan imagegen belum ada: buka Codex sekali (atau `codex update`), lalu buka sesi baru.")
+        if r["status"] == "NOT INSTALLED":
+            group = r["item"].split()[-1]
+            steps.append(f"Mau sesi {group} juga? Jalankan installer dengan --only {group} (Windows: -Only {group}).")
     if login["status"] == "WARN":
         steps.append("Tool image_gen butuh login ChatGPT. Di sesi gambar, pastikan image_gen tersedia; "
                      "kalau tidak, jalankan `codex login` lalu buka sesi baru.")
