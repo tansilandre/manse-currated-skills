@@ -110,3 +110,5 @@ Output: tabel alat (git, python, node, npm, ffmpeg, ffprobe, codex, login, disk)
 | `bundles.txt tidak ditemukan` | `--ref` menunjuk branch lama | Pakai `--ref main` |
 | Mau kembali ke versi lama | Update mengganti skill | Salin dari `~/.codex/skills-backup/<waktu>/<skill>` |
 | Windows + WSL | Codex di WSL membaca `~/.codex` milik Linux | Jalankan installer bash di dalam WSL |
+| Windows: `Could not create SSL/TLS secure channel` | Windows/.NET lama belum memakai TLS 1.2 | Jalankan dulu `[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072`, lalu perintah installer |
+| Windows: "Folder studio ada di dalam C:\Windows" | PowerShell Administrator mulai di `System32` | `cd $HOME\Documents\My_Studio` dulu, lalu jalankan lagi |
