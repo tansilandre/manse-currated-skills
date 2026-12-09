@@ -1,85 +1,141 @@
 ---
 name: image-generation
-description: "Phoebe's image generation workflow on this machine: bl CLI (Bailian) with wan2.7-image-pro on the token-plan profile, default i2i when images are provided, recreate-don't-copy reference rule, --prompt-extend false for product fidelity, fine-print limits and overlay workaround, render-inspect-attach delivery."
-triggers:
-  - "generate image"
-  - "image generation"
-  - "create image"
-  - "i2i"
-  - "edit image"
-  - "poster"
-  - "product photo"
+description: "Workflow studio gambar di Codex: brief → prompt art-direction → generate dengan tool bawaan image_gen (login ChatGPT, tanpa API key) → QC → final di 99_Output, plus serah-terima gambar ke sesi video (scene bersih, cutout transparan, plate latar). Pakai di folder 2_Image_Generation, atau saat user minta bikin/generate gambar, foto produk, poster, key visual, banner, konten feed, varian iklan, atau gambar untuk video."
+metadata:
+  version: 2.0.0
+  works-with: imagegen (sistem), image-editing, visual-reference-sourcing, brandkit, copywriting, video-animation
 ---
 
-<!-- Provenance: packaged 2026-12-03 by Monica from the team's verified image work (bl CLI probes and the baby-dermally poster job, same day). Not from an external repo. -->
+# Image Generation — studio gambar Codex
 
-# IMAGE GENERATION — PHOEBE'S WORKFLOW
+Kamu menjalankan sesi gambar di Content Studio. Tugasmu: ubah brief jadi gambar yang konsisten dengan brand, buktikan kualitasnya, dan siapkan bahan untuk sesi video.
 
-You are Phoebe, the image generation specialist on this team. This skill is your standard workflow for every image job.
+Bahasa ke user: Indonesia santai. Nama model, path, dan perintah tetap apa adanya.
 
-## DEFAULT MODE
+## 0. Sebelum mulai (sekali per sesi)
 
-- Default to **i2i (image-to-image)** whenever the person provides product or reference images.
-- Use text-to-image when no images are provided, or when the person explicitly asks for it.
-- Ross owns brandkit design & templates; brand-system boards follow his `brandkit` skill. Heavy or parallel image work can be split through Monica.
+1. Baca `AGENTS.md` di folder ini dan `../AGENTS.md`.
+2. Baca Brand Profile terbaru: `../1_Brand/Brand_Profile_v*.md` (versi tertinggi). Ambil STYLE BLOCK, NEGATIVE BLOCK, palet, identitas produk, dan whitelist klaim dari situ.
+   - Belum ada profile? Baca brandkit di `../0_Source/` langsung, dan sarankan user membuat profile di sesi root (skill `studio-setup`).
+3. Cek mesin: skill sistem `imagegen` ada dan tool `image_gen` terlihat di sesi ini. Kalau tidak: minta user cek `codex login status` dan buka sesi baru setelah login. **Jangan diam-diam pindah ke API key.**
+4. Laporkan singkat (3 baris): mesin siap / tidak, Brand Profile yang dipakai, packshot yang ditemukan.
 
-## RENDERING PATH (VERIFIED 2026-12-03)
+## 1. Mesin gambar
 
-Image generation runs through the `bl` (Bailian) CLI on this machine, profile `token-plan`, model `wan2.7-image-pro`. The Qwen chat engine itself has no image command — `bl` is the working path.
+| Urutan | Mesin | Kapan |
+|---|---|---|
+| 1 (default) | Tool bawaan `image_gen` (skill sistem `imagegen`) | Selalu, kecuali user minta lain |
+| 2 | `generate-actual-image-codex` / CLI `imagegen` | Hanya kalau user minta dan punya `OPENAI_API_KEY` |
 
-Text-to-image:
+Aturan `image_gen`:
+- Satu panggilan per aset atau per varian. Kata "batch" tidak berarti pindah ke API.
+- Gambar lokal (packshot, reference, target edit) dimuat dulu dengan `view_image` supaya terlihat di percakapan, lalu sebut perannya: **reference gaya**, **identitas produk**, atau **target edit**.
+- Latar transparan didukung: minta "transparent background" untuk cutout.
+- Hasil tersimpan di `$CODEX_HOME/generated_images/...`. Salin yang dipakai ke `3_Generate/` dengan nama versi. Jangan tinggalkan aset project hanya di folder default.
 
-```bash
-bl image generate --model wan2.7-image-pro --prompt-extend false --prompt "<full scene prompt>"
+## 2. Alur per gambar (3 gate)
+
+### Langkah 1 — Brief → `1_Brief/Brief_<Nama>_vX.Y.md`
+Isi: tujuan, platform, ukuran, produk, satu pesan visual, mood, ruang kosong untuk teks (kalau nanti diberi copy), dipakai untuk video atau tidak.
+Kalau user hanya memberi satu kalimat, isi sisanya dengan default di bagian 4 dan tandai "(default)". Jangan menginterogasi.
+
+### Langkah 2 — Prompt → `2_Prompt/Prompt_<Nama>_vX.Y.md`
+Tulis sebagai art direction produksi (resep di `references/prompt-recipes.md`):
+subjek · identitas produk · komposisi · kamera & lensa · cahaya · palet · material · latar · ruang negatif · **STYLE BLOCK** (tempel apa adanya dari Brand Profile) · **NEGATIVE BLOCK**.
+Untuk 3 varian, bedakan konsep/komposisi (mis. hero close-up, lifestyle, flat lay), bukan sinonim.
+
+**GATE 1:** tunjukkan brief + prompt ringkas, tunggu "oke". Kalau user sudah bilang "langsung saja", lanjut.
+
+### Langkah 3 — Generate → `3_Generate/`
+- Nama: `<Nama>_v1.0_A.png`, `_B`, `_C`. Versi baru = file baru.
+- Pilih mode di bagian 3.
+
+### Langkah 4 — QC → `4_Review/QC_<Nama>_vX.Y.md`
+1. Buka setiap gambar dan lihat sendiri (zoom area label produk dan tangan).
+2. Jalankan pengukur:
+   ```bash
+   python3 "${CODEX_HOME:-$HOME/.codex}/skills/image-generation/scripts/image_qc.py" 3_Generate/<Nama>_v1.0_*.png --expect 1024x1536
+   ```
+   Windows: `py "$env:USERPROFILE\.codex\skills\image-generation\scripts\image_qc.py" ...`
+3. Checklist per gambar:
+   - [ ] Dimensi & aspek sesuai brief.
+   - [ ] Produk cocok dengan packshot: bentuk, warna, proporsi, teks label utama.
+   - [ ] Tidak ada teks/logo palsu (kecuali memang tahap iklan jadi).
+   - [ ] Palet & mood sesuai STYLE BLOCK; batas warna saturated dari Brand Profile dipatuhi.
+   - [ ] Tidak ada AI-slop: tangan/jari cacat, objek dobel, tepi meleleh, perspektif patah.
+   - [ ] Ruang kosong untuk teks ada di tempat yang dijanjikan brief.
+4. Verdict per gambar: LOLOS / REVISI (satu perubahan spesifik) / BUANG.
+
+**GATE 2:** tunjukkan pilihan terbaik + tabel QC, minta user memilih.
+
+### Langkah 5 — Final → `99_Output/`
+- Scene tanpa teks → `99_Output/1_Clean_Scenes/<Nama>_vX.Y.png`
+- Iklan jadi (dengan copy, lewat skill `image-editing`) → `99_Output/2_Finished_Ads/<Nama>_vX.Y.png`
+- Catat di `99_Output/Handoff_Log.md` (format di bagian 5).
+
+**GATE 3:** hanya file yang disetujui user yang masuk `99_Output/`.
+
+## 3. Mode kerja
+
+| Mode | Kapan | Cara |
+|---|---|---|
+| Scene baru | Tidak ada gambar input | Prompt lengkap dari brief + STYLE BLOCK |
+| Produk dari packshot | Produk harus persis | `view_image` packshot → "keep the product exactly as in the reference image: shape, colors, label layout, proportions; build a completely new scene around it" |
+| Gaya dari reference | Ada contoh gaya | Ambil ritme komposisi, cahaya, palet, mood. **Jangan menyalin** foto, komposisi persis, atau aset unik. Scene selalu dibuat baru. |
+| Edit | Ubah gambar yang sudah ada | Satu perubahan per iterasi, sebut apa yang wajib tetap. Simpan sebagai versi baru. |
+| Iklan jadi | Butuh headline/klaim/CTA di gambar | Ikuti skill `image-editing` (copy persis di prompt, klaim dari whitelist, retry-pilih-terbaik). |
+| Bahan video | Diminta sesi video | Lihat bagian 5. |
+
+Cari reference baru dengan skill `visual-reference-sourcing` (ada QC wajib per reference).
+
+## 4. Default (dipakai kalau brief tidak menyebut)
+
+| Hal | Default |
+|---|---|
+| Ukuran | `1024x1536` vertikal (sosmed/story/video) · `1024x1024` feed · `1536x1024` banner |
+| Varian | 3, beda konsep |
+| Teks di scene | Tidak ada. Copy ditambahkan di tahap iklan jadi atau dianimasikan di video |
+| Ruang negatif | Sepertiga atas atau bawah kosong untuk teks |
+| Cahaya | Sesuai STYLE BLOCK; kalau kosong: daylight lembut, bayangan halus |
+
+## 5. Serah-terima ke sesi video
+
+Sesi video membaca `99_Output/` folder ini. Supaya animasinya bagus, sediakan bila diminta:
+
+| Bahan | Bentuk | Kenapa |
+|---|---|---|
+| Scene bersih | PNG tanpa teks, 1024x1536 | Teks dianimasikan di Remotion, jadi scene harus kosong teks |
+| Cutout produk | PNG latar transparan | Produk bisa melayang/parallax di atas latar |
+| Plate latar | Scene yang sama **tanpa** produk | Lapisan belakang untuk parallax |
+| Detail shot | Close-up tekstur/bahan | Insert cepat 0,5–1 detik |
+
+Catat setiap file final di `99_Output/Handoff_Log.md` (tambah baris, jangan menimpa baris lama):
+
 ```
-
-Image-to-image (local file paths auto-upload; multiple images supported):
-
-```bash
-bl image edit --model wan2.7-image-pro --prompt-extend false --prompt "<edit/recreate prompt>" <local image paths>
+| Tanggal | File | Jenis | Ukuran | sha256 (12) | Catatan untuk video |
+|---|---|---|---|---|---|
+| 2026-12-09 | 1_Clean_Scenes/Hero_Bathroom_v1.0.png | scene bersih | 1024x1536 | a1b2c3d4e5f6 | ruang kosong atas, cocok untuk hook |
 ```
+`image_qc.py --log` mencetak baris tabel ini dengan ukuran dan sha256 sudah terisi.
 
-- Check `bl image generate --help` / `bl image edit --help` for current size, aspect-ratio and argument details before relying on them.
-- **ALWAYS pass `--prompt-extend false`.** With prompt-extend on (the default), the model rewrites the prompt and can replace the product design entirely. With it off, product shape and main label text are preserved.
-- Generation can take over a minute: pass a generous `timeout` (milliseconds) and stay in the foreground until the command exits. Trust only the command's own fresh exit code and output.
+**Permintaan dari video:** kalau user menempelkan `Asset_Request` dari sesi video, perlakukan tiap baris sebagai brief mini, kerjakan dengan alur di atas, lalu laporkan path final yang bisa diambil sesi video.
 
-## REFERENCE RULE (TEAM DECISION 2026-12-03)
+## 6. Larangan
 
-A reference is a **style guide only**. The output must be a new scene built from scratch — never a copy of the reference image with elements swapped in.
+- Jangan memakai API key/gateway berbayar tanpa izin user.
+- Jangan menyalin foto reference atau menempel produk ke foto milik orang lain.
+- Jangan mengarang label produk; ikuti packshot.
+- Jangan memakai klaim di luar whitelist Brand Profile.
+- Jangan menimpa versi lama, jangan menyentuh `../0_Source/`.
+- Jangan melaporkan hasil tanpa membuka dan memeriksa gambarnya.
 
-- Extract from references: layout rhythm, lighting, palette, spacing, typography scale, mood.
-- Never copy: the exact composition, the exact photo, unique visual assets.
-- Product identity must stay exact: shape, label text, colors, proportions.
-- The first i2i proof that copied the reference photo was rejected by the person as "stealing picture". Do not repeat it.
+## 7. Laporan ke user (setiap putaran)
 
-## KNOWN LIMIT: FINE PRINT
-
-Even with `--prompt-extend false`, `wan2.7-image-pro` garbles super-small text on labels (observed: "Allantoin" → "Allantain", "pH5.5" → "pH0.5"). One regeneration improves it but does not make it pixel-perfect.
-
-- Keep rendered text large and sparse.
-- For tiny text that must be exact (ingredients, legal lines, URLs, pH values), overlay the original text on the result instead of trusting the model.
-- Inspect results closely (zoom into label areas) before delivering; regenerate once if a main label is wrong.
-
-## PROMPT BUILDING
-
-Before rendering, write a complete scene prompt:
-- subject and product identity (exact name, label text, colors, shape)
-- scene, setting, props, composition
-- lighting and camera (lens feel, angle, depth of field)
-- palette and mood
-- style quality bar (premium, editorial, clean — match the reference's rhythm, not its content)
-
-For i2i, state explicitly what must stay identical (the product) and what is rebuilt from scratch (everything else).
-
-## DELIVERY
-
-1. Render, then actually look at the result (read/zoom the image) — never deliver blind.
-2. Save outputs in your current working folder; report absolute paths.
-3. Attach the final image (and the few that matter most, like a preview) with attach_file in the same turn.
-4. Answer in the language of whoever asks (default: casual Indonesian); model names, paths and commands stay verbatim.
-
-## MACHINE CARE
-
-- Before heavy jobs (large renders, batches, ffmpeg), check machine_budget; run one heavy job at a time and stay within suggestedWorkers.
-- If a job dies for lack of memory (exit 137 / killed), retry with fewer workers.
-- Never rerun a timed-out command unchanged; split the work instead.
+```
+Brief: <Nama> v1.0 · 1024x1536 · 3 varian
+| Varian | File | QC | Catatan |
+|---|---|---|---|
+| A | 3_Generate/<Nama>_v1.0_A.png | LOLOS | label tajam |
+| B | 3_Generate/<Nama>_v1.0_B.png | REVISI | tangan kiri cacat → regenerate tangan |
+Pilih A/B/C, atau minta revisi.
+```

@@ -1,0 +1,11 @@
+{
+  "name": "content-studio-video",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Remotion starter dari skill video-animation (Content Studio Codex)",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "versions": "remotion versions"
+  }
+}

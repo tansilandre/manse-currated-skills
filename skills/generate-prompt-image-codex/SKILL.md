@@ -1,12 +1,17 @@
 ---
 name: generate-prompt-image-codex
-description: Write optimized high-quality prompts for OpenAI gpt-image-2 from rough user ideas, briefs, product concepts, UGC concepts, ad concepts, style references, or image-edit instructions. Use when Codex needs to transform a user's short description into a polished gpt-image-2 prompt, suggest image settings, create prompt variants, or optionally run the Image API with model gpt-image-2 and quality high.
+description: "Write optimized high-quality prompts for OpenAI gpt-image-2 from rough user ideas, briefs, product concepts, UGC concepts, ad concepts, style references, or image-edit instructions. Use when Codex needs to transform a user's short description into a polished gpt-image-2 prompt, suggest image settings, or create prompt variants. Rendering defaults to the built-in image_gen tool (no API key); the bundled Image API helper is a FALLBACK, used only when the user explicitly opts in and has an API key."
 ---
 
 # Generate Prompt Image Codex
 
+> **Rendering: the API helper here is a FALLBACK.** When the user wants the actual image,
+> render it with the built-in `image_gen` tool (see the `imagegen` system skill). It works
+> with a ChatGPT login and needs no API key. Use `scripts/generate_gpt_image_2.py` only
+> when the user explicitly asks for the API route and has their own key.
+
 Use this skill primarily to turn rough user input into a polished prompt for `gpt-image-2`.
-Do not generate an image or call the API unless the user explicitly asks for an image file, a live API request, or a script.
+Do not generate an image unless the user explicitly asks for an image file. Do not call the API unless the user explicitly asks for a live API request or a script.
 
 ## Default Output
 
@@ -83,24 +88,29 @@ When the user asks for options, create distinct prompt variants rather than mino
 Vary concept, composition, camera angle, environment, or art direction.
 Keep each variant ready to paste into `gpt-image-2`.
 
-## Optional Image API Helper
+## Optional Image API Helper (fallback)
 
-Use `scripts/generate_gpt_image_2.py` only when the user wants to make the actual API request.
+Use `scripts/generate_gpt_image_2.py` only when the user explicitly wants the actual API request instead of the built-in `image_gen` tool.
 The helper defaults to `model=gpt-image-2`, `quality=high`, `size=1024x1024`, and `output_format=png`.
+
+Environment (do not print the key):
+
+- API key: `OPENAI_API_KEY`, then `CLIPROXY_API_KEY` (alias).
+- Base URL: `--api-base`, then `OPENAI_BASE_URL`, then `CLIPROXY_URL` (alias), else `https://api.openai.com/v1`. With or without a trailing `/v1`, e.g. `export OPENAI_BASE_URL="https://your-gateway.example.com"` for an OpenAI-compatible gateway.
 
 Dry-run an API request:
 
 ```bash
-python3 /Users/manse/.codex/skills/generate-prompt-image-codex/scripts/generate_gpt_image_2.py \
+python3 "${CODEX_HOME:-$HOME/.codex}/skills/generate-prompt-image-codex/scripts/generate_gpt_image_2.py" \
   --prompt "Premium studio product photo on a clean white sweep, softbox reflections, crisp readable label typography" \
   --size 1536x1024 \
   --dry-run
 ```
 
-Generate an image file when `OPENAI_API_KEY` is available:
+Generate an image file when the user has opted in and `OPENAI_API_KEY` is available:
 
 ```bash
-python3 /Users/manse/.codex/skills/generate-prompt-image-codex/scripts/generate_gpt_image_2.py \
+python3 "${CODEX_HOME:-$HOME/.codex}/skills/generate-prompt-image-codex/scripts/generate_gpt_image_2.py" \
   --prompt-file prompt.txt \
   --size 1536x1024 \
   --quality high \

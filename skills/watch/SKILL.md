@@ -1,11 +1,12 @@
 ---
 name: watch
-version: "1.4.3"
-description: Watch any video (URL, stream, or local path) via Watch Skill. Downloads, extracts scene-aware deduped frames, OCRs them, transcribes (captions first, then local Whisper — offline by default), indexes everything, and hands the result to the agent. Follow-up questions are answered from the persistent index without re-processing.
-argument-hint: "<video-url-or-path> [question]"
+description: "Watch any video (URL, stream, or local path) via Watch Skill. Downloads, extracts scene-aware deduped frames, OCRs them, transcribes (captions first, then local Whisper — offline by default), indexes everything, and hands the result to the agent. Follow-up questions are answered from the persistent index without re-processing. Use when the user shares a video link or file and asks to watch, summarize, transcribe or answer questions about it, or invokes /watch with a video URL or path and an optional question."
 allowed-tools: Bash, Read, AskUserQuestion
 license: MIT
-user-invocable: true
+metadata:
+  version: "1.4.3"
+  argument-hint: "<video-url-or-path> [question]"
+  user-invocable: true
 ---
 
 # /watch (Watch Skill)

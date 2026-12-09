@@ -1,6 +1,6 @@
 ---
 name: workplace-tidy
-description: Set up and keep a project folder tidy so the user and Claude always know which file is which. Use when the user starts a new project (video, campaign, client job, course, research), connects a messy folder, asks to "tidy the folder", "organize files", "set up a project structure", "name my files", "rapihin folder", "bikin struktur project", "beresin file", or when files are about to be saved and there is no clear place or name for them. Also use before saving a new version of anything, so old versions are never overwritten.
+description: Set up and keep a project folder tidy so the user and the agent always know which file is which. Use when the user starts a new project (video, campaign, client job, course, research), connects a messy folder, asks to "tidy the folder", "organize files", "set up a project structure", "name my files", "rapihin folder", "bikin struktur project", "beresin file", or when files are about to be saved and there is no clear place or name for them. Also use before saving a new version of anything, so old versions are never overwritten.
 license: MIT
 metadata:
   author: tansilandre
@@ -9,7 +9,7 @@ metadata:
 
 # Workplace Tidy
 
-A tidy project saves real time: no sending the wrong version to a client, no hunting for `final_final2.mp4`, and Claude reads the folder rules every session. This skill sets up that structure and keeps it.
+A tidy project saves real time: no sending the wrong version to a client, no hunting for `final_final2.mp4`, and the agent reads the folder rules every session (`AGENTS.md` in Codex, `CLAUDE.md` in Claude Code). This skill sets up that structure and keeps it.
 
 Reply in the user's language. If they write casual Indonesian, reply in casual Indonesian.
 
@@ -17,7 +17,7 @@ Reply in the user's language. If they write casual Indonesian, reply in casual I
 
 ```
 ProjectName/
-├── CLAUDE.md          rules Claude reads every session
+├── AGENTS.md          rules the agent reads every session (CLAUDE.md for Claude Code)
 ├── 0_Source/          raw inputs: client files, references, footage. Never edited.
 ├── 1_…  to  98_…      working stages, numbered in the order the work happens
 └── 99_Output/         finals only, ready to send
@@ -26,7 +26,7 @@ ProjectName/
 - Stages in the middle fit the project. A video might use `1_Research`, `2_Script`, `3_Assets`, `4_Edit`. A campaign might use `1_Brief`, `2_Copy`, `3_Design`. Add a stage only when the work needs one. See `references/stage-examples.md`.
 - Subfolders follow the same `N_Name` pattern.
 - Numbers make folders sort in workflow order, so the flow is visible at a glance.
-- The workspace root holds only numbered folders plus `README.md` or `CLAUDE.md`. Scratch, temp and build files go inside a working stage, never at the root.
+- The workspace root holds only numbered folders plus `README.md` and the agent rules file (`AGENTS.md` / `CLAUDE.md`). Scratch, temp and build files go inside a working stage, never at the root.
 
 ## File names
 
@@ -45,7 +45,7 @@ ProjectName/
 ## Mode 1: new project
 
 1. Ask for the project name if you do not have it (one question, nothing else).
-2. Create the folders and a `CLAUDE.md` from `templates/CLAUDE.md.template`, adjusting the stage names.
+2. Create the folders and the agent rules file from `templates/CLAUDE.md.template`, adjusting the stage names. Name it `AGENTS.md` in Codex (`CLAUDE.md` in Claude Code); if both agents are used, keep one file and make the other a one-line pointer to it.
 3. Show the tree in one short block and say where raw files go (`0_Source/`).
 
 ## Mode 2: tidy an existing folder

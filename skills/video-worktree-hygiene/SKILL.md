@@ -43,7 +43,7 @@ Worktree studio untuk video ini berada di `4_Video/worktrees/<slug>` dan branch-
 ## Mulai video baru
 
 ```bash
-cd /Users/manse/Documents/Dermally_Demo/4_Video/studio
+cd /path/to/your-project/4_Video/studio
 git worktree add ../worktrees/babyskin-ads-v1 -b video/babyskin-ads-v1 main
 ```
 
@@ -53,7 +53,7 @@ Jangan memakai `git checkout` di folder studio bersama untuk pekerjaan video: it
 
 - Satu worker, satu worktree. Bila ada beberapa worker, maksimal 4 yang berjalan; sisanya antre.
 - Dua worker hanya jalan bersamaan kalau tidak berbagi file dan tidak saling menunggu.
-- Jangan mengubah file bersama (mis. package.json, komponen yang dipakai semua video) tanpa memberi tahu Head; perubahan bersama harus masuk branch dasar lebih dulu.
+- Jangan mengubah file bersama (mis. package.json, komponen yang dipakai semua video) tanpa memberi tahu koordinator/pemilik; perubahan bersama harus masuk branch dasar lebih dulu.
 
 ## Setelah publish
 
@@ -61,12 +61,12 @@ Jangan memakai `git checkout` di folder studio bersama untuk pekerjaan video: it
 2. Hapus worktree:
 
 ```bash
-cd /Users/manse/Documents/Dermally_Demo/4_Video/studio
+cd /path/to/your-project/4_Video/studio
 git worktree remove ../worktrees/babyskin-ads-v1
 git branch -d video/babyskin-ads-v1
 ```
 
-3. Tutup worker/thread terkait.
+3. Tutup worker/sesi terkait.
 4. Pastikan `99_Output` berisi file final dan `POST.md`, bukan draft.
 5. Catat di retro: apa yang perlu dipindah ke branch dasar (komponen, font, palette) agar video berikutnya tidak mengulang.
 

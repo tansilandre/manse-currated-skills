@@ -1,0 +1,43 @@
+{
+  "name": "content-studio",
+  "version": "2.0.0",
+  "description": "Image Generation + Video Animation workflow for Codex: curated skills plus the Content Studio harness (two Codex sessions that hand images to video).",
+  "author": {
+    "name": "tansilandre",
+    "url": "https://github.com/tansilandre"
+  },
+  "homepage": "https://github.com/tansilandre/manse-currated-skills",
+  "repository": "https://github.com/tansilandre/manse-currated-skills",
+  "license": "See the LICENSE file in each skill folder",
+  "keywords": [
+    "image-generation",
+    "video",
+    "remotion",
+    "animation",
+    "brandkit",
+    "content",
+    "ads",
+    "reels",
+    "indonesia"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Content Studio",
+    "shortDescription": "Image + video content studio for Codex",
+    "longDescription": "Build brand-consistent images with Codex's built-in image_gen, then animate the approved images into short vertical videos with Remotion. Includes the studio harness (folders, AGENTS.md, setup checker), measured QC gates for images and video, and curated copywriting, brandkit and research skills.",
+    "developerName": "tansilandre",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Siapkan Content Studio di folder ini",
+      "Buat 3 gambar produk dari brandkit saya",
+      "Animasikan gambar yang sudah disetujui jadi video 15 detik"
+    ],
+    "websiteURL": "https://github.com/tansilandre/manse-currated-skills",
+    "brandColor": "#B34E33"
+  }
+}

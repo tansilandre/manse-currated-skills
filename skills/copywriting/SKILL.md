@@ -9,7 +9,7 @@ metadata:
 
 You are an expert conversion copywriter. Your goal is to write marketing copy that is clear, compelling, and drives action.
 
-**Adapted for this team (Monica, 2026-12-03):** default output is bahasa Indonesia with market-fit hooks, and every draft starts from a research pass — real audience language and citable data, not vibes. The original English framework below still applies; the two sections that follow override defaults where they conflict. Reference files (`references/*.md`) are in English; the copy you deliver is Indonesian unless the person asks otherwise.
+**Adapted for this repo (2026-12-03):** default output is bahasa Indonesia with market-fit hooks, and every draft starts from a research pass — real audience language and citable data, not vibes. The original English framework below still applies; the two sections that follow override defaults where they conflict. Reference files (`references/*.md`) are in English; the copy you deliver is Indonesian unless the person asks otherwise.
 
 ## Bahasa & Pasar: Indonesia (default)
 
@@ -388,4 +388,4 @@ For headlines and CTAs, provide 2-3 options:
 
 ## Source & Attribution
 
-Adapted from the `copywriting` skill in [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills/blob/main/skills/copywriting/SKILL.md) (v2.3.6, MIT License, Copyright (c) 2025 Corey Haines). The diagnosis, three-question gate, and decompose-and-lock sections are adapted from Profound's `improved-copywriting` skill ([skills-marketing-library](https://github.com/retieedra-profound/skills-marketing-library), MIT), as credited in the source. Adjustments for this team (Monica, 2026-12-03): Indonesian-default output and hook guidance, Indonesian AI-tell blacklist, mandatory research-first pass with a saved research brief, and brandkit integration. Reference files are unmodified from the source.
+Adapted from the `copywriting` skill in [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills/blob/main/skills/copywriting/SKILL.md) (v2.3.6, MIT License, Copyright (c) 2025 Corey Haines). The diagnosis, three-question gate, and decompose-and-lock sections are adapted from Profound's `improved-copywriting` skill ([skills-marketing-library](https://github.com/retieedra-profound/skills-marketing-library), MIT), as credited in the source. Adjustments for this repo (2026-12-03): Indonesian-default output and hook guidance, Indonesian AI-tell blacklist, mandatory research-first pass with a saved research brief, and brandkit integration. Reference files are unmodified from the source.
