@@ -22,6 +22,29 @@ Setiap skill ada di `skills/<nama>/` dan bisa di-import langsung ke bot Seira da
 | `product-ads-reel` | Rachel, Chandler | Format iklan produk vertikal 15–30 s: hook 1.5 s, satu benefit, satu CTA, klaim whitelist brand | [buildwithyerke.com](https://buildwithyerke.com/guides/paper-reels-script/) (diadaptasi) | MIT |
 | `video-word-timings` | Chandler | whisper.cpp → word list, koreksi nama, deteksi kata hilang/ganda, turunkan durasi shot | [buildwithyerke.com](https://buildwithyerke.com/downloads/free-preview-paper-videos.txt) (diekstrak) | MIT |
 | `video-worktree-hygiene` | Joey | Satu video = satu folder = satu branch = satu worktree; merge dan bersih-bersih setelah publish | [buildwithyerke.com](https://buildwithyerke.com/guides/parallel-workers-own-worktree/) (diekstrak) | MIT |
+| `watch` | Monica, Joey | Tonton video apa pun (URL/lokal): frame dedup scene-aware, OCR, transkrip Whisper lokal, indeks persisten untuk pertanyaan lanjutan | [oxbshw/watch-skill](https://github.com/oxbshw/watch-skill) | MIT |
+| `prior-artifact-recovery` | Monica, semua bot | Temukan artefak dari sesi lama, verifikasi state sistem, baru jalankan; tidak menimpa file lama | Buatan tim sendiri | MIT |
+| `generate-prompt-image-codex` | Image Generator (Codex) | Ubah ide/brief jadi prompt `gpt-image-2` siap produksi + settings, atau minta varian | Buatan tim sendiri | MIT |
+| `generate-actual-image-codex` | Image Generator (Codex) | Panggil endpoint Images/Images-edits OpenAI-compatible, decode `b64_json`, simpan file lokal + verifikasi | Buatan tim sendiri | MIT |
+
+## Cara pasang di Codex
+
+Codex membaca skill dari `$CODEX_HOME/skills` (default `~/.codex/skills`). Salin folder skill ke sana, satu folder per skill, lalu mulai turn baru:
+
+```bash
+cp -R skills/workplace-tidy skills/brandkit ~/.codex/skills/
+```
+
+Urutan yang dipakai tim untuk dua project Codex (Video Editor dan Image Generator):
+
+```bash
+mkdir -p ~/.codex/skills
+cp -R skills/{workplace-tidy,brandkit,copywriting} ~/.codex/skills/
+cp -R skills/{video-studio-ops,video-script-director,remotion-video-build,video-qc-checklist,video-release-publish,product-ads-reel,video-word-timings,video-worktree-hygiene,watch} ~/.codex/skills/
+cp -R skills/{image-generation,image-editing,visual-reference-sourcing,generate-prompt-image-codex,generate-actual-image-codex} ~/.codex/skills/
+```
+
+Untuk gambar, Codex memakai tool bawaan `image_gen` (skill sistem `imagegen`, tanpa API key, cukup login ChatGPT di Codex). Dua skill `generate-*` di atas hanya fallback bila tool bawaan tidak tersedia dan `OPENAI_API_KEY`/gateway tersedia.
 
 ## Cara pasang di Seira
 

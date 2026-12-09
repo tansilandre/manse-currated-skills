@@ -1,0 +1,4 @@
+interface:
+  display_name: "Generate Prompt Image Codex"
+  short_description: "Write high-quality image prompts"
+  default_prompt: "Use $generate-prompt-image-codex to turn this rough visual idea into an optimized high-quality image prompt."

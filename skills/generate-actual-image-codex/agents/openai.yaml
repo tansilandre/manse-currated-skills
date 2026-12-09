@@ -1,0 +1,4 @@
+interface:
+  display_name: "Generate Actual Image Codex"
+  short_description: "Generate local images via API-Codex"
+  default_prompt: "Use $generate-actual-image-codex to generate an image from a prompt and save it locally."
