@@ -115,7 +115,8 @@ My_Studio/
 
 **Video (Codex atau Claude Code)**
 - Edit footage asli: potong jeda dan salah ucap, caption per kata yang sinkron, B-roll dari sesi gambar, crop otomatis ke 9:16.
-- 5 format siap pakai: Product Reveal, Ken Burns Story, Parallax Pop, Ads to Reel, Texture Loop.
+- 8 format siap pakai: Talking Head Recut, Review Produk, Product Reveal, Ken Burns Story, Parallax Pop, Ads to Reel, Texture Loop, AI Shot Reel (Google Flow).
+- Klip AI dari Google Flow: start frame 9:16 berisi produk asli, draft 360p hemat credit, QC label, upscale 720p per klip, lalu dirangkai di Remotion. Selalu dengan batas credit dari user.
 - Starter Remotion yang sudah diuji render (1080×1920, 30 fps): Ken Burns, cutout melayang dengan bayangan, teks per kata di safe zone, crossfade; render tidak pernah menimpa file lama.
 - `video_gate.py`: ukuran, fps, durasi, codec, pix_fmt, audio, loudness LUFS + true peak, frame hitam, bagian beku, gerak MAD@5fps, ekor beku, sha256 → Gate Report Markdown.
 - Asset Request: video minta gambar baru ke sesi gambar dengan format yang jelas.
