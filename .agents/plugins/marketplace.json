@@ -1,0 +1,20 @@
+{
+  "name": "manse-currated-skills",
+  "interface": {
+    "displayName": "Manse Curated Skills"
+  },
+  "plugins": [
+    {
+      "name": "content-studio",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

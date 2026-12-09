@@ -1,6 +1,6 @@
 ---
 name: product-ads-reel
-description: "Format iklan produk vertikal 15-30 detik: hook 1.5 detik, satu benefit, satu CTA, klaim hanya dari whitelist brand, tanpa video model. Pakai saat membuat video iklan produk, product ad, reels promosi, atau mengubah iklan statis jadi video. Trigger: video iklan, product ad, reels iklan, iklan produk, video promosi, ads video, iklan vertikal."
+description: "Format iklan produk vertikal 15-30 detik: hook 1.5 detik, satu benefit, satu CTA, klaim hanya dari whitelist di brandkit brand, tanpa video model. Pakai saat membuat video iklan produk, product ad, reels promosi, atau mengubah iklan statis jadi video. Trigger: video iklan, product ad, reels iklan, iklan produk, video promosi, ads video, iklan vertikal."
 license: MIT
 metadata:
   version: 1.0.0
@@ -9,7 +9,7 @@ metadata:
   domain: product-ads
   updated: 2026-12-04
   source: https://buildwithyerke.com/guides/paper-reels-script/
-  tags: [ads, reels, product, hook, cta, vertical, dermally]
+  tags: [ads, reels, product, hook, cta, vertical]
 ---
 
 # Product Ads Reel
@@ -19,7 +19,7 @@ Format iklan produk vertikal 15–30 detik. Semua aturan dari studio video Yerke
 ## Prasyarat (jangan mulai tanpa ini)
 
 - Packshot / base image produk yang **sudah approved** (bukan draft).
-- Daftar klaim brand yang boleh dipakai (whitelist). Klaim di luar whitelist tidak masuk, walau benar.
+- Daftar klaim brand yang boleh dipakai (whitelist), diambil dari brandkit brand di `0_Source/`. Klaim di luar whitelist tidak masuk, walau benar.
 - Satu audience dalam satu kalimat.
 - Satu benefit utama. Kalau ada dua, pilih satu; yang lain jadi video berikutnya.
 - Target network dan durasi.
@@ -47,7 +47,8 @@ Kalau 15 detik: hook 0–1.5, benefit 1.5–9, bukti 9–13, CTA 13–15.
 
 ## Klaim
 
-- Ambil hanya dari whitelist brand (mis. brandkit §6). Kalau ragu, anggap tidak boleh.
+- Ambil hanya dari whitelist klaim di brandkit brand (`0_Source/`, mis. bagian klaim atau brandkit §6). Jangan menyalin klaim dari brand lain atau dari contoh. Kalau ragu, anggap tidak boleh.
+- Contoh (brandkit Dermally, lini bayi): `pH 5.5`, `Allantoin & Squalane`, `teruji dermatologis`. Untuk brand lain, pakai daftar dari brandkit brand itu sendiri.
 - Klaim yang butuh angka harus punya sumber di `SOURCES.md`.
 - Jangan membuat klaim medis, "menyembuhkan", "100% aman", atau perbandingan dengan merek lain tanpa sumber.
 

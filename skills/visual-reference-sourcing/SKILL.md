@@ -1,10 +1,10 @@
 ---
 name: visual-reference-sourcing
-description: "Cari reference visual berkualitas untuk image generation: ladder sumber di luar Pinterest (Meta Ads Library, TikTok Creative Center, Behance, kanal resmi brand), keyword tajam anti AI-slop, dan QC gate wajib per reference (autentisitas, resolusi, kehadiran produk, kecocokan brief) sebelum reference boleh dipakai bot image. Trigger: cari reference, harvest pin, riset gaya ads, reference QC, sumber image, pinterest busuk."
+description: "Cari reference visual berkualitas untuk image generation: ladder sumber di luar Pinterest (Meta Ads Library, TikTok Creative Center, Behance, kanal resmi brand), keyword tajam anti AI-slop, dan QC gate wajib per reference (autentisitas, resolusi, kehadiran produk, kecocokan brief) sebelum reference boleh dipakai untuk generate image. Pakai saat diminta cari reference, harvest pin, riset gaya ads, reference QC, sumber image, atau saat hasil Pinterest busuk."
 license: MIT
 metadata:
   version: 1.0.0
-  author: Monica (Dermally Team)
+  author: tansilandre
   category: research-ops
   domain: visual-reference
   updated: 2026-12-03
@@ -13,11 +13,11 @@ metadata:
 
 # Visual Reference Sourcing + QC
 
-Provenance: dibuat Monica 2026-12-03 setelah audit orang menemukan reference batch 2 Dermally busuk: pin AI-generated palsu (typo label "DERMATRLOGIST", canvas AI persis 1024x1536), spec-ad yang dikira kampanye resmi, resolusi 720px, dan klaim tanpa sumber. QC lama hanya verifikasi "permalink hidup" — itu tidak cukup. Skill ini mengganti cara cari sumber DAN menambah gate kualitas wajib.
+Provenance: dibuat 2026-12-03 setelah audit user menemukan reference batch 2 Dermally busuk: pin AI-generated palsu (typo label "DERMATRLOGIST", canvas AI persis 1024x1536), spec-ad yang dikira kampanye resmi, resolusi 720px, dan klaim tanpa sumber. QC lama hanya verifikasi "permalink hidup" — itu tidak cukup. Skill ini mengganti cara cari sumber DAN menambah gate kualitas wajib.
 
-## 0. Aturan keras (warisan tim, tidak bisa ditawar)
+## 0. Aturan keras (tidak bisa ditawar)
 
-- Reference = panduan GAYA saja. Bukan input i2i; output bot image wajib scene baru dari nol.
+- Reference = panduan GAYA saja. Bukan input i2i; output image generation wajib scene baru dari nol.
 - Versi baru = folder baru; jangan timpa batch lama.
 - Klaim angka/kompetitor yang terlihat di reference TIDAK boleh dipakai ulang tanpa sumber brand sendiri.
 
@@ -47,10 +47,10 @@ Jangan pernah mulai dari grid pencarian publik Pinterest dengan keyword generik.
 
 ## 3. QC gate wajib per kandidat (sebelum masuk shortlist)
 
-Nilai G1-G5. Satu FAIL = tolak dari 5 final (boleh disimpan sebagai cadangan berlabel FAIL, tidak boleh diteruskan ke bot image).
+Nilai G1-G5. Satu FAIL = tolak dari 5 final (boleh disimpan sebagai cadangan berlabel FAIL, tidak boleh diteruskan ke tahap generate image).
 
 - **G1 Autentisitas / anti AI-slop:** zoom microtext label & headline — typo/garble = FAIL (contoh nyata: "DERMATRLOGIST"). Red flag: canvas AI persis (1024x1536, 1536x1024, 1024x1024, 2048x2048) atau upscale 2:3 tanpa sumber asli; fisika mustahil / plush terlalu sempurna; bayi stock generik. Silang-cek: kampanye yang sama ada di kanal resmi brand, atau halaman Behance punya process shots. Ragu = FAIL.
-- **G2 Resolusi:** sisi terpendek >= 1000 px (target >= 1200). 720p = FAIL. Cek dengan sips/identify dan catat angkanya.
+- **G2 Resolusi:** sisi terpendek >= 1000 px (target >= 1200). 720p = FAIL. Cek dengan Pillow, `identify` (ImageMagick) atau `sips` (macOS) dan catat angkanya.
 - **G3 Kehadiran produk / arah riset:** produk nyata terlihat dengan label terbaca saat zoom (kualitas packshot); ATAU tanpa produk hanya bila brief memang meminta (mis. edu/stat slide) — tulis mana yang berlaku dan alasannya sesuai brief.
 - **G4 Cocok brief & pembeda:** cocok konsep yang diminta; tidak mengulang konsep batch sebelumnya (baca daftar konsep lama dari research.md batch lama).
 - **G5 Sumber bersih:** watermark tidak menutup subjek; catat klaim kompetitor yang terlihat (dilarang reuse); catat kredit/lisensi dan tier sumber.
@@ -68,14 +68,14 @@ Folder baru `1_Research/<NamaBatch>_Refs_vN/`: `ref_01..ref_05` + `research.md` 
 4. Adaptasi brand: palet/font ikut brandkit; klaim hanya fakta brand yang bersumber.
 5. Daftar konsep batch lama yang tidak boleh diulang.
 
-Hanya reference ALL-PASS yang boleh diteruskan ke bot image. Chief memverifikasi ulang sebelum generate dimulai.
+Hanya reference ALL-PASS yang boleh diteruskan ke tahap generate image. Verifikasi ulang (atau minta user cek) sebelum generate dimulai.
 
 ## 5. Login & browser
 
-- Browser-first memakai profile Seira "Research".
-- Kena login wall: kabari orang di room atau kirim kartu sign-in — orang login di Chrome-nya sendiri lalu import cookies. Jangan minta password/code di chat.
-- Setelah import, cek ulang halaman (screenshot/title) sebelum menyimpulkan masih terblokir; cookie import bisa lag.
+- Browser-first: pakai tool browser/web apa pun yang tersedia di sesi Codex ini. Kalau tidak ada, minta user membuka halamannya sendiri lalu paste atau simpan screenshot ke folder proyek, dan lanjutkan dari situ.
+- Kena login wall: minta user login sendiri di browser-nya. Jangan pernah minta password/code di chat.
+- Setelah user login, cek ulang halaman (screenshot/title) sebelum menyimpulkan masih terblokir; sesi login bisa lag.
 
 ## 6. Laporan
 
-Posting ke room: path folder, tabel QC ringkas, 5 konsep, catatan jujur (reference ditolak beserta alasan, sumber yang gagal diakses). Lampirkan reference final. Jangan generate image — itu pekerjaan bot image setelah orang approve.
+Laporkan ke user: path folder, tabel QC ringkas, 5 konsep, catatan jujur (reference ditolak beserta alasan, sumber yang gagal diakses), dan path reference final. Jangan generate image di skill ini — itu tahap berikutnya, setelah user approve.

@@ -2,7 +2,14 @@
 """Generate or edit high-quality images with OpenAI gpt-image-2.
 
 Uses only Python stdlib so the helper can run in repos without the OpenAI SDK.
-Set OPENAI_API_KEY before making live requests.
+
+Fallback helper: inside Codex the default image path is the built-in image_gen
+tool (no API key). Use this only when the user explicitly opts in and has a key.
+
+Environment (first match wins):
+  base URL: --api-base, OPENAI_BASE_URL, CLIPROXY_URL (alias), else https://api.openai.com/v1
+  API key:  OPENAI_API_KEY, CLIPROXY_API_KEY (alias)
+The base URL may be given with or without a trailing /v1.
 """
 
 from __future__ import annotations
@@ -47,7 +54,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--moderation", choices=["auto", "low"], help="Moderation level for GPT image models.")
     parser.add_argument("--n", type=int, default=1, help="Number of images to request, 1-10.")
     parser.add_argument("--user", help="Optional end-user identifier.")
-    parser.add_argument("--api-base", default=API_BASE, help="Override API base URL.")
+    parser.add_argument("--api-base", help=f"Override API base URL (default: OPENAI_BASE_URL, then CLIPROXY_URL, then {API_BASE}).")
     parser.add_argument("--dry-run", action="store_true", help="Validate and print the request without calling the API.")
     return parser.parse_args()
 
@@ -95,10 +102,39 @@ def validate_gpt_image_2_size(size: str) -> None:
         raise SystemExit("For gpt-image-2, maximum documented resolution is 3840x2160 or the same pixel budget in another orientation.")
 
 
-def auth_headers(extra: dict[str, str] | None = None) -> dict[str, str]:
-    api_key = os.getenv("OPENAI_API_KEY")
-    if not api_key:
-        raise SystemExit("OPENAI_API_KEY is not set.")
+def normalize_base(value: str) -> str:
+    """Return the base URL ending in /v1, whether or not the caller included it."""
+    value = value.strip().rstrip("/")
+    return value if value.endswith("/v1") else f"{value}/v1"
+
+
+def resolve_api_base(args: argparse.Namespace) -> tuple[str, str]:
+    """Return (base URL ending in /v1, where it came from)."""
+    candidates = (
+        ("--api-base", args.api_base),
+        ("OPENAI_BASE_URL", os.getenv("OPENAI_BASE_URL")),
+        ("CLIPROXY_URL", os.getenv("CLIPROXY_URL")),
+    )
+    for source, value in candidates:
+        if value and value.strip():
+            return normalize_base(value), source
+    return API_BASE, "default"
+
+
+def resolve_api_key(base_source: str) -> str:
+    # Keep alias pairs together: a CLIPROXY_URL gateway gets CLIPROXY_API_KEY first.
+    if base_source == "CLIPROXY_URL":
+        order = ("CLIPROXY_API_KEY", "OPENAI_API_KEY")
+    else:
+        order = ("OPENAI_API_KEY", "CLIPROXY_API_KEY")
+    for name in order:
+        value = os.getenv(name)
+        if value:
+            return value
+    raise SystemExit("No API key set. Set OPENAI_API_KEY (CLIPROXY_API_KEY is accepted as an alias).")
+
+
+def auth_headers(api_key: str, extra: dict[str, str] | None = None) -> dict[str, str]:
     headers = {"Authorization": f"Bearer {api_key}"}
     if extra:
         headers.update(extra)
@@ -170,18 +206,18 @@ def encode_multipart(fields: list[tuple[str, str]], files: list[tuple[str, Path]
     return b"".join(chunks), boundary
 
 
-def post_json(url: str, payload: dict[str, Any]) -> dict[str, Any]:
+def post_json(url: str, payload: dict[str, Any], api_key: str) -> dict[str, Any]:
     body = json.dumps(payload).encode("utf-8")
-    req = Request(url, data=body, headers=auth_headers({"Content-Type": "application/json"}), method="POST")
+    req = Request(url, data=body, headers=auth_headers(api_key, {"Content-Type": "application/json"}), method="POST")
     return read_json_response(req)
 
 
-def post_multipart(url: str, fields: list[tuple[str, str]], files: list[tuple[str, Path]]) -> dict[str, Any]:
+def post_multipart(url: str, fields: list[tuple[str, str]], files: list[tuple[str, Path]], api_key: str) -> dict[str, Any]:
     body, boundary = encode_multipart(fields, files)
     req = Request(
         url,
         data=body,
-        headers=auth_headers({"Content-Type": f"multipart/form-data; boundary={boundary}"}),
+        headers=auth_headers(api_key, {"Content-Type": f"multipart/form-data; boundary={boundary}"}),
         method="POST",
     )
     return read_json_response(req)
@@ -194,7 +230,7 @@ def read_json_response(req: Request) -> dict[str, Any]:
     except HTTPError as exc:
         error_body = exc.read().decode("utf-8", errors="replace")
         request_id = exc.headers.get("x-request-id") or exc.headers.get("openai-request-id")
-        message = f"OpenAI API error {exc.code}"
+        message = f"Image API error {exc.code}"
         if request_id:
             message += f" request_id={request_id}"
         raise SystemExit(f"{message}\n{error_body}") from exc
@@ -221,20 +257,22 @@ def save_images(response: dict[str, Any], output_pattern: str) -> list[Path]:
     return saved
 
 
-def dry_run(args: argparse.Namespace, prompt: str) -> None:
+def dry_run(args: argparse.Namespace, prompt: str, api_base: str, base_source: str) -> None:
     if args.image:
         fields = build_edit_fields(args, prompt)
         files = [("image[]", Path(path)) for path in args.image]
         if args.mask:
             files.append(("mask", Path(args.mask)))
         preview = {
-            "endpoint": f"{args.api_base.rstrip('/')}/images/edits",
+            "endpoint": f"{api_base}/images/edits",
+            "base_url_source": base_source,
             "fields": fields,
             "files": [(name, str(path)) for name, path in files],
         }
     else:
         preview = {
-            "endpoint": f"{args.api_base.rstrip('/')}/images/generations",
+            "endpoint": f"{api_base}/images/generations",
+            "base_url_source": base_source,
             "json": build_generation_payload(args, prompt),
         }
     print(json.dumps(preview, indent=2))
@@ -247,19 +285,20 @@ def main() -> int:
     prompt = read_prompt(args)
     validate_args(args, prompt)
 
+    api_base, base_source = resolve_api_base(args)
     if args.dry_run:
-        dry_run(args, prompt)
+        dry_run(args, prompt, api_base, base_source)
         return 0
 
-    api_base = args.api_base.rstrip("/")
+    api_key = resolve_api_key(base_source)
     if args.image:
         fields = build_edit_fields(args, prompt)
         files = [("image[]", Path(path)) for path in args.image]
         if args.mask:
             files.append(("mask", Path(args.mask)))
-        response = post_multipart(f"{api_base}/images/edits", fields, files)
+        response = post_multipart(f"{api_base}/images/edits", fields, files, api_key)
     else:
-        response = post_json(f"{api_base}/images/generations", build_generation_payload(args, prompt))
+        response = post_json(f"{api_base}/images/generations", build_generation_payload(args, prompt), api_key)
 
     saved = save_images(response, args.output)
     for path in saved:

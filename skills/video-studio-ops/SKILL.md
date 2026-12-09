@@ -1,6 +1,6 @@
 ---
 name: video-studio-ops
-description: "SOP studio video AI: peran bot, tiga gate manusia, jalur idea-to-publish, dispatch worker, one-video-one-worktree, cap dua fix round, dan retro wajib. Pakai saat mengatur produksi video, memimpin tim video, menentukan siapa mengerjakan apa, atau memutuskan kapan sebuah video boleh render dan publish. Trigger: studio video, produksi video, tim video, alur video, gate approve, review video, retro video, render video, publish video."
+description: "SOP studio video AI: peran dan tahap kerja (bisa dijalankan satu sesi Codex atau orang + Codex), tiga gate manusia, jalur idea-to-publish, dispatch worker, one-video-one-worktree, cap dua fix round, dan retro wajib. Pakai saat mengatur produksi video, memimpin tim video, menentukan siapa mengerjakan apa, atau memutuskan kapan sebuah video boleh render dan publish. Trigger: studio video, produksi video, tim video, alur video, gate approve, review video, retro video, render video, publish video."
 license: MIT
 metadata:
   version: 1.0.0
@@ -38,6 +38,8 @@ Goal → [GATE 1: approve script] → build → [GATE 2: review per frame + pili
 - **Gate 3 — final approve.** Tidak ada render untuk rilis sebelum gate ini. Cover dipilih di gate ini juga.
 
 ## Peran
+
+Peran di bawah adalah topi kerja dan tahap, bukan bot terpisah. Satu sesi Codex (atau orang + Codex) boleh memegang beberapa peran, asal urutan, gate, dan kolom "yang tidak boleh" tetap dipatuhi: tulis kontrak dulu baru kerjakan, dan approve tetap di tangan pemilik (Codex tidak meng-approve script atau hasil buatannya sendiri). Worker bisa berupa langkah berurutan di sesi yang sama, atau sesi/sub-agent terpisah bila tersedia.
 
 | Peran | Tugas | Yang tidak boleh |
 |---|---|---|
