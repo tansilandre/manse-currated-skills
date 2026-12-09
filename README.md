@@ -10,6 +10,8 @@ Skill kurasi + harness untuk **Codex (ChatGPT)** dan **Claude Code**: studio **I
 
 ## Mulai dalam 3 prompt
 
+> **Workshop / langkah lengkap di Codex (fokus video):** install → GitHub → ElevenLabs → brand kit → video + audio, semua prompt berurutan ada di [docs/CODEX_STEP_BY_STEP.md](docs/CODEX_STEP_BY_STEP.md).
+
 | Langkah | Buka Codex di folder | Tempel | Hasil |
 |---|---|---|---|
 | 1. Setup (sekali) | folder kosong, mis. `Documents/My_Studio` | Prompt 1 (versi Codex atau Claude) | Skill terpasang, studio jadi, Brand Profile dibuat |
