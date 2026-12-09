@@ -1,14 +1,16 @@
 # Remotion starter (Content Studio)
 
-Starter siap pakai ada di folder skill ini: `templates/remotion-starter/`. Sudah diuji render 1080×1920, 30 fps, 15 detik (Remotion 4.0.549, TypeScript 7, 2026-12-09) dan lolos `video_gate.py`.
+Starter siap pakai ada di folder skill ini: `templates/remotion-starter/`. Sudah diuji (Remotion 4.0.549, TypeScript 7, 2026-12-09): komposisi `Main` 15 detik dari gambar dan `Footage` 8 detik dari klip 16:9, keduanya 1080×1920 30 fps dan lolos `video_gate.py`.
 
 ## Isi starter
 
 | File | Fungsi |
 |---|---|
-| `src/shots.ts` | **Satu-satunya file yang biasanya diedit**: warna brand, font, daftar shot (gambar, cutout, teks, durasi, zoom) |
+| `src/shots.ts` | Komposisi `Main` (animasi dari gambar): warna brand, font, daftar shot (gambar, cutout, teks, durasi, zoom) |
 | `src/Main.tsx` | Komponen gerak: KenBurns (zoom + drift), Cutout (spring masuk + melayang + bayangan), Caption (per kata, di safe zone), crossfade 8 frame |
-| `src/Root.tsx` | Komposisi `Main`, durasi dihitung otomatis dari `SHOTS` |
+| `src/footageConfig.ts` | Komposisi `Footage` (edit footage asli): file, bagian yang dipakai (`cuts`), transkrip per kata, B-roll |
+| `src/Footage.tsx` | Potongan footage di-crop 9:16, caption per kata dengan kata aktif berwarna aksen, B-roll fade in/out |
+| `src/Root.tsx` | Dua komposisi, `Main` dan `Footage`; durasi dihitung otomatis |
 | `remotion.config.ts` | Render tidak pernah menimpa file yang sudah ada |
 | `public/` | Taruh salinan gambar, cutout, font, dan audio di sini |
 

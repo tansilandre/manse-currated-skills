@@ -1,16 +1,21 @@
 <#
 .SYNOPSIS
-  manse-currated-skills - installer skill + harness Content Studio untuk Codex (Windows PowerShell 5.1+ / PowerShell 7).
+  manse-currated-skills - installer skill + harness Content Studio untuk Codex (ChatGPT) dan Claude Code
+  (Windows PowerShell 5.1+ / PowerShell 7).
 
 .EXAMPLE
-  # Pasang semua skill + bangun studio di folder sekarang (tanpa clone):
+  # Codex: pasang semua skill + bangun studio di folder sekarang (tanpa clone):
   $s = irm https://raw.githubusercontent.com/tansilandre/manse-currated-skills/main/install.ps1; & ([scriptblock]::Create($s)) -Studio .
+
+.EXAMPLE
+  # Claude Code:
+  $s = irm https://raw.githubusercontent.com/tansilandre/manse-currated-skills/main/install.ps1; & ([scriptblock]::Create($s)) -Agent claude -Studio .
 
 .EXAMPLE
   # Dari clone repo (kalau .ps1 diblokir execution policy, pakai -ExecutionPolicy Bypass):
   powershell -ExecutionPolicy Bypass -File .\install.ps1 -Only image,video
   powershell -ExecutionPolicy Bypass -File .\install.ps1 -List
-  powershell -ExecutionPolicy Bypass -File .\install.ps1 -Uninstall
+  powershell -ExecutionPolicy Bypass -File .\install.ps1 -Uninstall -Agent both
 
 .NOTES
   Windows lama yang gagal dengan "Could not create SSL/TLS secure channel": jalankan dulu
@@ -22,6 +27,8 @@ param(
   [string[]]$Only = @("all"),
   [string]$Ref = "main",
   [string]$Dest = "",
+  [ValidateSet('codex', 'claude', 'both')][string]$Agent = 'codex',
+  [switch]$Claude,
   [switch]$List,
   [switch]$Uninstall
 )
@@ -32,28 +39,37 @@ $ProgressPreference = 'SilentlyContinue'
 $RepoSlug = 'tansilandre/manse-currated-skills'
 $RepoUrl = "https://github.com/$RepoSlug"
 $RefSet = $PSBoundParameters.ContainsKey('Ref')
+if ($Claude) { $Agent = 'claude' }
+$Agents = if ($Agent -eq 'both') { @('codex', 'claude') } else { @($Agent) }
+if ($Dest -and $Agents.Count -gt 1) { throw "-Dest hanya bisa dipakai dengan satu agent." }
 
 function Get-FullPath([string]$Path) {
   # Path absolut menurut lokasi PowerShell sekarang (bukan cwd proses), tanpa wajib sudah ada.
   return $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
 }
 
-# Codex memakai %USERPROFILE%\.codex. $HOME di PowerShell 5.1 bisa menunjuk drive H:\ di PC kantor.
-$CodexHome = if ($env:CODEX_HOME) { $env:CODEX_HOME } elseif ($env:USERPROFILE) { Join-Path $env:USERPROFILE '.codex' } else { Join-Path $HOME '.codex' }
-$CodexHome = Get-FullPath $CodexHome
-if (-not $Dest) { $Dest = Join-Path $CodexHome 'skills' }
-$Dest = (Get-FullPath $Dest).TrimEnd('\', '/')
-$Manifest = Join-Path $Dest '.manse-currated-skills.json'
+# Codex memakai %USERPROFILE%\.codex dan Claude Code %USERPROFILE%\.claude.
+# $HOME di PowerShell 5.1 bisa menunjuk drive H:\ di PC kantor, jadi USERPROFILE didahulukan.
+$UserHome = if ($env:USERPROFILE) { $env:USERPROFILE } else { $HOME }
+$CodexHome = Get-FullPath $(if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $UserHome '.codex' })
+$ClaudeHome = Get-FullPath $(if ($env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR } else { Join-Path $UserHome '.claude' })
 $Stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+
+function Get-AgentDest([string]$A) {
+  if ($Dest) { return (Get-FullPath $Dest).TrimEnd('\', '/') }
+  if ($A -eq 'claude') { return (Join-Path $ClaudeHome 'skills') }
+  return (Join-Path $CodexHome 'skills')
+}
+function Get-AgentLabel([string]$A) { if ($A -eq 'claude') { 'Claude Code' } else { 'Codex (ChatGPT)' } }
 # Backup di sebelah folder skill (drive yang sama), supaya Move-Item tidak gagal lintas drive.
-$Backup = Join-Path (Join-Path (Split-Path -Parent $Dest) 'skills-backup') $Stamp
+function Get-AgentBackup([string]$D) { return (Join-Path (Join-Path (Split-Path -Parent $D) 'skills-backup') $Stamp) }
 
 function Say([string]$m) { Write-Host $m }
 function Warn([string]$m) { Write-Warning $m }
 
-function Get-ManifestSkills {
-  if (-not (Test-Path -LiteralPath $Manifest)) { return @() }
-  try { return @((Get-Content -LiteralPath $Manifest -Raw | ConvertFrom-Json).skills) } catch { return @() }
+function Get-ManifestSkills([string]$ManifestPath) {
+  if (-not (Test-Path -LiteralPath $ManifestPath)) { return @() }
+  try { return @((Get-Content -LiteralPath $ManifestPath -Raw | ConvertFrom-Json).skills) } catch { return @() }
 }
 
 function Write-Utf8NoBom([string]$Path, [string]$Text) {
@@ -85,18 +101,25 @@ function Test-SameDir([string]$A, [string]$B) {
 
 # ---------- uninstall ----------
 if ($Uninstall) {
-  $names = @(Get-ManifestSkills)
-  if ($names.Count -eq 0) { throw "Tidak ada manifest di $Manifest - tidak ada yang dilepas." }
-  New-Item -ItemType Directory -Force -Path $Backup | Out-Null
-  $n = 0
-  foreach ($name in $names) {
-    $entry = Get-ChildEntry $Dest $name
-    if ($entry) { Move-Item -LiteralPath $entry.FullName -Destination (Join-Path $Backup $name); $n++; Say "lepas  $name" }
+  $total = 0
+  foreach ($ag in $Agents) {
+    $d = Get-AgentDest $ag
+    $manifest = Join-Path $d '.manse-currated-skills.json'
+    $names = @(Get-ManifestSkills $manifest)
+    if ($names.Count -eq 0) { Say ("{0}: tidak ada manifest di {1}, dilewati" -f (Get-AgentLabel $ag), $manifest); continue }
+    $backup = Get-AgentBackup $d
+    New-Item -ItemType Directory -Force -Path $backup | Out-Null
+    $n = 0
+    foreach ($name in $names) {
+      $entry = Get-ChildEntry $d $name
+      if ($entry) { Move-Item -LiteralPath $entry.FullName -Destination (Join-Path $backup $name); $n++; Say "lepas  $name" }
+    }
+    Move-Item -LiteralPath $manifest -Destination $backup -ErrorAction SilentlyContinue
+    Say ("{0}: {1} skill dilepas. Salinannya di {2}" -f (Get-AgentLabel $ag), $n, $backup)
+    $total += $n
   }
-  Move-Item -LiteralPath $Manifest -Destination $Backup -ErrorAction SilentlyContinue
-  Say ""
-  Say "Selesai: $n skill dilepas. Salinannya disimpan di $Backup"
-  Say "Folder studio tidak disentuh. Buka sesi Codex baru supaya daftar skill segar."
+  if ($total -eq 0) { throw "Tidak ada skill yang dilepas." }
+  Say "Folder studio tidak disentuh. Buka sesi baru supaya daftar skill segar."
   return
 }
 
@@ -194,42 +217,50 @@ try {
   $names = @()
   foreach ($n in $want) { if ($names -notcontains $n) { $names += $n } }
 
-  # ---------- pasang ----------
-  New-Item -ItemType Directory -Force -Path $Dest | Out-Null
-  Say ""
-  Say "Memasang skill ke $Dest"
-  $installed = 0; $same = 0; $updated = 0
-  foreach ($name in $names) {
-    $s = Join-Path $skillsRoot $name
-    $d = Join-Path $Dest $name
-    if (-not (Test-Path -LiteralPath (Join-Path $s 'SKILL.md'))) { Warn "lewati $name (tidak ada SKILL.md)"; continue }
-    $state = 'baru  '
-    $entry = Get-ChildEntry $Dest $name
-    if ($entry) {
-      $isLink = [bool]($entry.Attributes -band [IO.FileAttributes]::ReparsePoint)
-      if (-not $isLink -and $entry.PSIsContainer -and (Test-SameDir $s $d)) { Say "  sama   $name"; $same++; $installed++; continue }
-      New-Item -ItemType Directory -Force -Path $Backup | Out-Null
-      Move-Item -LiteralPath $entry.FullName -Destination (Join-Path $Backup $name)
-      $state = if ($isLink) { 'ganti ' } else { 'update' }
-      $updated++
+  # ---------- pasang per agent ----------
+  $summary = @()
+  foreach ($ag in $Agents) {
+    $d = Get-AgentDest $ag
+    $manifest = Join-Path $d '.manse-currated-skills.json'
+    $backup = Get-AgentBackup $d
+    New-Item -ItemType Directory -Force -Path $d | Out-Null
+    Say ""
+    Say ("Memasang skill untuk {0} ke {1}" -f (Get-AgentLabel $ag), $d)
+    $installed = 0; $same = 0; $updated = 0
+    foreach ($name in $names) {
+      $s = Join-Path $skillsRoot $name
+      $dst = Join-Path $d $name
+      if (-not (Test-Path -LiteralPath (Join-Path $s 'SKILL.md'))) { Warn "lewati $name (tidak ada SKILL.md)"; continue }
+      $state = 'baru  '
+      $entry = Get-ChildEntry $d $name
+      if ($entry) {
+        $isLink = [bool]($entry.Attributes -band [IO.FileAttributes]::ReparsePoint)
+        if (-not $isLink -and $entry.PSIsContainer -and (Test-SameDir $s $dst)) { Say "  sama   $name"; $same++; $installed++; continue }
+        New-Item -ItemType Directory -Force -Path $backup | Out-Null
+        Move-Item -LiteralPath $entry.FullName -Destination (Join-Path $backup $name)
+        $state = if ($isLink) { 'ganti ' } else { 'update' }
+        $updated++
+      }
+      Copy-Item -LiteralPath $s -Destination $dst -Recurse
+      Get-ChildItem -LiteralPath $dst -Recurse -Force -Filter '.DS_Store' -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+      Say "  $state $name"
+      $installed++
     }
-    Copy-Item -LiteralPath $s -Destination $d -Recurse
-    Get-ChildItem -LiteralPath $d -Recurse -Force -Filter '.DS_Store' -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
-    Say "  $state $name"
-    $installed++
-  }
 
-  # manifest (gabung dengan instalasi sebelumnya)
-  $merged = @()
-  foreach ($n in (@(Get-ManifestSkills) + $names)) {
-    if ($n -and ($merged -notcontains $n) -and (Test-Path -LiteralPath (Join-Path (Join-Path $Dest $n) 'SKILL.md'))) { $merged += $n }
+    # manifest (gabung dengan instalasi sebelumnya)
+    $merged = @()
+    foreach ($n in (@(Get-ManifestSkills $manifest) + $names)) {
+      if ($n -and ($merged -notcontains $n) -and (Test-Path -LiteralPath (Join-Path (Join-Path $d $n) 'SKILL.md'))) { $merged += $n }
+    }
+    $obj = [ordered]@{
+      repo = $RepoUrl; ref = $Ref; commit = $Commit
+      installed_at = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ', [Globalization.CultureInfo]::InvariantCulture)
+      installer = 'install.ps1'; agent = $ag; skills = $merged
+    }
+    Write-Utf8NoBom $manifest ($obj | ConvertTo-Json -Depth 4)
+    $summary += ("OK {0}: {1} skill di {2} ({3} diperbarui, {4} sudah sama)" -f (Get-AgentLabel $ag), $installed, $d, $updated, $same)
+    if (Test-Path -LiteralPath $backup) { $summary += "   versi lama dibackup ke $backup" }
   }
-  $obj = [ordered]@{
-    repo = $RepoUrl; ref = $Ref; commit = $Commit
-    installed_at = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ', [Globalization.CultureInfo]::InvariantCulture)
-    installer = 'install.ps1'; skills = $merged
-  }
-  Write-Utf8NoBom $Manifest ($obj | ConvertTo-Json -Depth 4)
 
   # ---------- studio ----------
   $StudioAbs = $null; $created = 0; $kept = 0
@@ -252,21 +283,31 @@ try {
 
   # ---------- ringkasan ----------
   Say ""
-  Say "Selesai. $installed skill siap di $Dest ($updated diperbarui, $same sudah sama)"
-  if (Test-Path -LiteralPath $Backup) { Say "   Versi lama dibackup ke $Backup" }
-  if ($StudioAbs) { Say "   Studio: $StudioAbs ($created file baru, $kept sudah ada dan dibiarkan)" }
-  if (-not (Test-Path -LiteralPath (Join-Path $CodexHome 'skills/.system/imagegen'))) {
-    Warn "Skill sistem 'imagegen' belum terlihat. Buka Codex sekali (atau update Codex), lalu buka sesi baru agar tool image_gen tersedia."
+  Say "Selesai."
+  $summary | ForEach-Object { Say $_ }
+  if ($StudioAbs) { Say "OK Studio: $StudioAbs ($created file baru, $kept sudah ada dan dibiarkan)" }
+  if ($Agents -contains 'codex') {
+    if (-not (Test-Path -LiteralPath (Join-Path $CodexHome 'skills/.system/imagegen'))) {
+      Warn "Skill sistem 'imagegen' belum terlihat. Buka Codex sekali (atau update Codex), lalu buka sesi baru agar tool image_gen tersedia."
+    }
+    if (-not (Get-Command codex -ErrorAction SilentlyContinue)) { Warn "Perintah 'codex' tidak ditemukan. Pasang Codex dulu: https://github.com/openai/codex" }
   }
-  if (-not (Get-Command codex -ErrorAction SilentlyContinue)) { Warn "Perintah 'codex' tidak ditemukan. Pasang Codex dulu: https://github.com/openai/codex" }
+  if (($Agents -contains 'claude') -and -not (Get-Command claude -ErrorAction SilentlyContinue)) {
+    Warn "Perintah 'claude' tidak ditemukan di terminal ini. Pakai aplikasi Claude (tab Code) atau pasang Claude Code: https://claude.com/claude-code"
+  }
   Say ""
   Say "Berikutnya:"
   if ($StudioAbs) {
-    Say "  1. Buka sesi Codex BARU (skill baru terbaca di sesi baru)."
-    Say ("  2. Gambar: buka Codex di `"" + (Join-Path $StudioAbs '2_Image_Generation') + "`" lalu tempel Prompt 2")
-    Say ("  3. Video:  buka Codex di `"" + (Join-Path $StudioAbs '3_Video_Animation') + "`" lalu tempel Prompt 3")
+    Say "  1. Buka sesi BARU (skill baru terbaca di sesi baru)."
+    if ($Agent -eq 'claude') {
+      Say ("  2. Video: buka Claude Code di `"" + (Join-Path $StudioAbs '3_Video_Animation') + "`" lalu tempel Prompt 3")
+      Say "     Gambar AI butuh Codex (langganan ChatGPT). Tanpa itu, pakai foto sendiri."
+    } else {
+      Say ("  2. Gambar: buka Codex di `"" + (Join-Path $StudioAbs '2_Image_Generation') + "`" lalu tempel Prompt 2")
+      Say ("  3. Video:  buka Codex atau Claude Code di `"" + (Join-Path $StudioAbs '3_Video_Animation') + "`" lalu tempel Prompt 3")
+    }
   } else {
-    Say "  Buat studio: jalankan lagi dengan -Studio <folder>, atau tempel Prompt 1 di Codex."
+    Say "  Buat studio: jalankan lagi dengan -Studio <folder>, atau tempel Prompt 1."
   }
   Say "  Prompt: $RepoUrl#mulai-dalam-3-prompt"
 }

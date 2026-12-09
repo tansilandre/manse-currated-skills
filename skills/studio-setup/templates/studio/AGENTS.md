@@ -1,11 +1,11 @@
-# Content Studio (Codex)
+# Content Studio (Codex / Claude Code)
 
-Studio ini punya dua ruang kerja yang saling nyambung. Tiap ruang dibuka di sesi Codex sendiri, jadi gambar dan video bisa jalan bersamaan.
+Studio ini punya dua ruang kerja yang saling nyambung. Tiap ruang dibuka di sesi sendiri, jadi gambar dan video bisa jalan bersamaan. Aturan di file ini berlaku untuk Codex dan Claude Code (Claude membacanya lewat `CLAUDE.md`).
 
-| Folder | Sesi Codex | Hasil |
+| Folder | Sesi | Hasil |
 |---|---|---|
-| `2_Image_Generation/` | Sesi gambar (Prompt 2) | Scene bersih, cutout produk, iklan jadi |
-| `3_Video_Animation/` | Sesi video (Prompt 3) | Video pendek animasi dari gambar yang disetujui |
+| `2_Image_Generation/` | Sesi gambar di Codex (Prompt 2). Generate gambar butuh Codex. | Scene bersih, cutout produk, iklan jadi |
+| `3_Video_Animation/` | Sesi video di Codex atau Claude Code (Prompt 3) | Video edit dari footage asli dan video animasi dari gambar |
 
 Bahasa kerja: Indonesia santai, laporan faktual. Setiap "sudah" harus ada buktinya: perintah + output, atau path file. Kalau belum dicek, tulis "belum diverifikasi".
 

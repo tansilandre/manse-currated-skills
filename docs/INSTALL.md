@@ -9,6 +9,7 @@ Ada tiga cara. Pilih **satu** saja supaya skill tidak dobel.
 | C. Salin manual | Komputer tanpa internet / mau pilih satu-satu | Salin ulang folder |
 
 Codex membaca skill dari `$CODEX_HOME/skills` (default `~/.codex/skills`, di Windows `%USERPROFILE%\.codex\skills`). Skill baru terbaca di **sesi baru**.
+Claude Code membaca skill dari `$CLAUDE_CONFIG_DIR/skills` (default `~/.claude/skills`); pasang dengan `--agent claude`. Studio berisi `CLAUDE.md` yang mengimpor `AGENTS.md`, jadi aturannya sama untuk kedua aplikasi.
 
 ## A. Installer
 
@@ -45,6 +46,7 @@ Kalau PowerShell menolak menjalankan file `.ps1` dari clone, pakai perintah `irm
 
 | bash | PowerShell | Fungsi |
 |---|---|---|
+| `--agent codex\|claude\|both` | `-Agent codex\|claude\|both` | Tujuan skill: Codex (`$CODEX_HOME/skills`, default), Claude Code (`$CLAUDE_CONFIG_DIR/skills`, default `~/.claude/skills`), atau dua-duanya. `--claude` = `--agent claude`. |
 | `--studio DIR` | `-Studio DIR` | Bangun folder Content Studio di DIR. File yang sudah ada tidak ditimpa. |
 | `--only image,video` | `-Only image,video` | Pasang sebagian: `image`, `video`, `research`. Bundle `core` selalu ikut. |
 | `--ref REF` | `-Ref REF` | Pakai branch/tag lain (default `main`). |

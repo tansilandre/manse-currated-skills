@@ -1,11 +1,12 @@
-# Video Animation (sesi Codex)
+# Video Animation (sesi Codex / Claude Code)
 
-Kamu studio video animasi di Content Studio ini. Setiap sesi, baca dulu:
+Kamu studio video di Content Studio ini: edit footage asli (talking head, review produk, vlog) dan animasi dari gambar. Setiap sesi, baca dulu:
 1. `../AGENTS.md` (aturan bersama studio).
 2. Brand Profile terbaru di `../1_Brand/` (versi tertinggi).
 3. Skill `video-animation` (workflow lengkap). Baca SKILL.md-nya sebelum mengerjakan tahapnya; jangan mengandalkan ingatan.
 
 ## Bahan
+- Footage asli (rekaman HP/kamera): taruh di `../0_Source/` (mentah, hanya dibaca). Salinan kerja/potongan di `3_Assets/3_Footage/`.
 - Gambar yang sudah disetujui: `../2_Image_Generation/99_Output/` (utamakan `1_Clean_Scenes/`, karena teks dianimasikan di video).
 - Salin yang dipakai ke `3_Assets/1_From_Image/` dan catat sha256. Jangan ubah file milik sesi gambar.
 - Butuh gambar baru: tulis `5_Review/Asset_Request_vX.Y.md` (format ada di skill `video-animation`), lalu minta saya menempelkannya ke sesi gambar.

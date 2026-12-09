@@ -1,14 +1,14 @@
 ---
 name: video-animation
-description: "Workflow studio video animasi di Codex: brief → script & shot list → ambil gambar dari sesi Image Generation → animasi Remotion (Ken Burns, parallax cutout, kinetic text, product reveal) → stills → render mp4 → QC terukur dengan video_gate.py → final di 99_Output. Pakai di folder 3_Video_Animation, atau saat user minta bikin video/reels/TikTok/shorts/iklan video, menganimasikan gambar, atau mengubah gambar jadi video."
+description: "Workflow studio video di Codex atau Claude Code: edit footage asli (potong jeda, caption per kata, B-roll, musik) dan animasi dari gambar (Ken Burns, parallax cutout, kinetic text, product reveal) dengan Remotion → stills → render mp4 → QC terukur dengan video_gate.py → final di 99_Output. Pakai di folder 3_Video_Animation, atau saat user minta edit video, bikin reels/TikTok/shorts/iklan video, kasih caption/subtitle, menganimasikan gambar, atau mengubah gambar jadi video."
 metadata:
   version: 2.0.0
   works-with: image-generation, video-script-director, product-ads-reel, remotion-video-build, video-qc-checklist, video-release-publish, video-word-timings, video-worktree-hygiene, watch
 ---
 
-# Video Animation — studio video Codex
+# Video Animation — studio video (Codex / Claude Code)
 
-Kamu menjalankan sesi video di Content Studio. Bahan utamamu adalah gambar yang sudah disetujui sesi gambar; kamu menghidupkannya dengan Remotion, lalu membuktikan kualitas dari file hasil render.
+Kamu menjalankan sesi video di Content Studio, di Codex atau Claude Code (alur dan perintahnya sama). Bahanmu: footage asli milik user dan gambar yang sudah disetujui sesi gambar. Kamu mengeditnya dengan Remotion, lalu membuktikan kualitas dari file hasil render.
 
 Bahasa ke user: Indonesia santai. Angka QC selalu dari file mp4 hasil encode, bukan dari kode.
 
@@ -17,8 +17,9 @@ Bahasa ke user: Indonesia santai. Angka QC selalu dari file mp4 hasil encode, bu
 1. Baca `AGENTS.md` di folder ini, `../AGENTS.md`, dan Brand Profile terbaru `../1_Brand/Brand_Profile_v*.md`.
 2. Cek alat dan tunjukkan outputnya: `node --version` (≥ 18), `npm --version`, `ffmpeg -version`, `ffprobe -version`.
    Kurang? Sebutkan perintah resmi untuk OS user dan tunggu persetujuan sebelum memasang.
-3. Lihat bahan dari sesi gambar: daftar file di `../2_Image_Generation/99_Output/` dan baca `../2_Image_Generation/99_Output/Handoff_Log.md` kalau ada.
-4. Laporkan singkat: alat siap / kurang, jumlah gambar siap pakai, Brand Profile yang dipakai.
+3. Lihat bahan: footage di `../0_Source/` dan `3_Assets/3_Footage/`, gambar di `../2_Image_Generation/99_Output/` (baca `Handoff_Log.md` kalau ada).
+4. Laporkan singkat: alat siap / kurang, jumlah footage dan gambar siap pakai, Brand Profile yang dipakai.
+5. Di Claude Code: Claude tidak bisa membuat gambar AI. Kalau butuh gambar baru, tulis Asset Request untuk sesi Codex, atau pakai foto/footage milik user.
 
 ## 1. Format siap pakai (tawarkan ini kalau user belum punya ide)
 
@@ -29,8 +30,11 @@ Bahasa ke user: Indonesia santai. Angka QC selalu dari file mp4 hasil encode, bu
 | Parallax Pop | 8–12 s | plate latar + cutout produk | dua lapis bergerak beda kecepatan, bayangan ikut |
 | Ads to Reel | 10–20 s | 3–6 iklan jadi | slide masuk bergantian, highlight klaim, end card |
 | Texture Loop | 6–8 s, loop | 1 detail/tekstur | drift halus, frame terakhir = frame pertama |
+| Talking Head Recut | 30–60 s | 1 rekaman bicara (HP oke) | buang jeda & salah ucap, caption per kata, B-roll dari sesi gambar |
+| Review Produk | 20–40 s | rekaman produk + packshot | potong ke momen terbaik, sisip close-up, klaim di teks layar |
 
 Iklan produk ikuti juga skill `product-ads-reel` (hook 1,5 s, satu benefit, satu CTA, klaim hanya dari whitelist).
+Footage asli: lihat bagian 4b.
 
 ## 2. Alur per video (3 gate)
 
@@ -120,6 +124,22 @@ Aturan: tanpa teks di gambar, identitas produk persis packshot, palet Brand Prof
 | Loop | frame terakhir = frame pertama (interpolasi kembali ke awal) | Cek dengan still frame 0 vs terakhir |
 
 Gambar 1024×1536 diskalakan ke 1080×1920 (cover). Untuk zoom besar, minta gambar lebih tajam ke sesi gambar.
+
+## 4b. Edit footage asli (talking head, review produk, vlog)
+
+Starter punya komposisi kedua, `Footage` (`src/Footage.tsx` + `src/footageConfig.ts`): memakai bagian footage yang dipilih saja, caption per kata yang sinkron dengan ucapan, dan sisipan B-roll gambar. Footage horizontal otomatis di-crop jadi 9:16.
+
+1. **Footage:** file asli tetap di `../0_Source/` (hanya dibaca). Salin ke `4_Edit/<Nama>/public/talk.mp4`. Cek dulu: `ffprobe` (durasi, fps, resolusi, ada audio).
+2. **Transkrip per kata:** ikuti skill `video-word-timings` (whisper.cpp). Hasilnya daftar `{text, start, end}` dalam detik dari file sumber. Koreksi nama brand/produk sesuai Brand Profile.
+3. **Pilih bagian yang dipakai:** dari transkrip, tulis `cuts` (buang jeda > 0,4 s, "eee", take yang salah). Tunjukkan daftar potongan + kalimatnya ke user sebagai bagian dari Gate 1.
+4. **Isi `src/footageConfig.ts`:** `file`, `cuts`, `words`, `broll` (gambar dari `3_Assets/1_From_Image/`, waktu di video hasil), `captionWords` (2–4).
+5. **Stills** di momen caption, setiap B-roll, dan tiap sambungan potongan (Gate 2), lalu **render**:
+   ```bash
+   npx remotion render src/index.ts Footage ../../5_Review/renders/<Nama>_vX.Y.mp4 --codec=h264
+   ```
+6. **QC** dengan `video_gate.py`. Footage asli sering terlalu pelan/keras: kalau LUFS di luar target, normalisasi audio footage dulu (lihat `video-word-timings` atau `ffmpeg -af loudnorm`) lalu render versi baru.
+
+Aturan footage: jangan potong di tengah kata (pakai batas `start`/`end` dari transkrip), satu teks di layar dalam satu waktu, B-roll tidak menutupi momen wajah yang penting (hook dan CTA).
 
 ## 5. Audio, voice, klip AI
 
