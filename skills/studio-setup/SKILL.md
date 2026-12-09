@@ -62,13 +62,16 @@ Jalankan berurutan dan tunjukkan output tiap langkah.
 
 ## Brand Profile
 
-Brand Profile adalah ringkasan satu halaman yang membuat sesi gambar dan video konsisten. Tulis ke `1_Brand/Brand_Profile_v1.0.md` memakai `templates/Brand_Profile_Template.md`.
+Brand Profile adalah ringkasan satu halaman yang membuat sesi gambar dan video konsisten: `1_Brand/Brand_Profile_vX.Y.md`, dari `templates/Brand_Profile_Template.md`.
 
-- **Brandkit ada di `0_Source/`:** baca semua panduan (brand guidelines, image-generation guide, copywriting, README), lihat packshot dan logo dengan `view_image`, lalu isi template. Setiap baris menyebut file sumbernya. Klaim produk hanya yang tertulis di brandkit.
+Susun lewat skill **`brand-kit-builder`**: skill itu membangun (atau merapikan) brand kit lengkap di `1_Brand/Brand_Kit_vX.Y/` (panduan, image generation, video, copywriting, token warna/font, salinan aset), menjalankan QC, lalu menulis Brand Profile dari kit itu.
+
+- **Brandkit ada di `0_Source/`:** kit lama dirapikan ke struktur yang sama. Setiap baris menyebut file sumbernya; klaim hanya yang tertulis di brandkit.
 - **Brandkit belum ada:** beri tiga pilihan, dengan default yang paling cepat:
-  1. (default) User menaruh file brand apa adanya di `0_Source/` (logo, foto produk, PDF panduan), lalu kamu susun profile-nya.
-  2. User memberi link website/Instagram brand; kamu baca halaman publiknya dan susun draft profile. Tandai semua baris yang tidak bersumber sebagai `ASUMSI`.
-  3. Tanpa brand (latihan): profile netral bernama "Demo Brand" dengan palet dan gaya sederhana, ditandai `ASUMSI`.
+  1. (default) User menaruh file brand apa adanya di `0_Source/` (logo, foto produk, PDF panduan), lalu warna dan identitas produk diekstrak dari file itu.
+  2. User memberi link website/Instagram; warna, font, dan logo dibaca dari halaman publik. Baris tanpa sumber ditandai `ASUMSI`.
+  3. Belum punya apa-apa (atau latihan "Demo Brand"): wawancara singkat maksimal 6 pertanyaan berjawaban default, hasilnya starter kit bertanda `ASUMSI`.
+- Skill `brand-kit-builder` belum terpasang? Isi template langsung dari bahan di `0_Source/` dengan aturan yang sama.
 - Profile adalah draft sampai user setuju. Perubahan = versi baru (`v1.1`), tidak menimpa.
 
 ## Cek, update, perbaiki, uninstall

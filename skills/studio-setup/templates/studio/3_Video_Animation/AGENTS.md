@@ -29,7 +29,8 @@ Kamu studio video di Content Studio ini: edit footage asli (talking head, review
 - 1080x1920, 30 fps, 15 detik, h264 + aac 48 kHz stereo.
 - Loudness sekitar −18 LUFS integrated (−14 kalau brief minta lebih keras), true peak ≤ −1 dBTP.
 - Tidak ada teks dalam 120 px dari tepi. Tidak ada frame beku di akhir shot.
-- Tanpa musik kalau lisensinya tidak jelas. Tanpa voice-over kalau Brand Profile tidak menyebut voice.
+- Audio dari ElevenLabs (voice-over, musik, SFX, transkrip) kalau ada `ELEVENLABS_API_KEY` di `../.env` atau MCP ElevenLabs; generate hanya yang saya minta dan laporkan credit. Tanpa akses: tanpa musik kecuali lisensinya jelas.
+- Voice dari Brand Profile. Belum ada: tawarkan 2–3 voice dan tanya saya.
 
 ## Skill terkait
 video-animation · video-script-director · product-ads-reel · remotion-video-build · video-qc-checklist · video-release-publish · video-word-timings · video-studio-ops · video-worktree-hygiene · watch · brandkit · copywriting · workplace-tidy

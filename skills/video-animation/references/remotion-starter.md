@@ -1,6 +1,6 @@
 # Remotion starter (Content Studio)
 
-Starter siap pakai ada di folder skill ini: `templates/remotion-starter/`. Sudah diuji (Remotion 4.0.549, TypeScript 7, 2026-12-09): komposisi `Main` 15 detik dari gambar dan `Footage` 8 detik dari klip 16:9, keduanya 1080×1920 30 fps dan lolos `video_gate.py`.
+Starter siap pakai ada di folder skill ini: `templates/remotion-starter/`. Sudah diuji (Remotion 4.0.549, TypeScript 7, 2026-12-09): komposisi `Main` 15 detik dari gambar dan `Footage` 8 detik dari klip 16:9, keduanya 1080×1920 30 fps dan lolos `video_gate.py`. Audio (voice-over, musik dengan ducking, SFX) diuji di demo Product Reveal: −18,0 LUFS setelah `master_audio.py`.
 
 ## Isi starter
 
@@ -10,6 +10,8 @@ Starter siap pakai ada di folder skill ini: `templates/remotion-starter/`. Sudah
 | `src/Main.tsx` | Komponen gerak: KenBurns (zoom + drift), Cutout (spring masuk + melayang + bayangan), Caption (per kata, di safe zone), crossfade 8 frame |
 | `src/footageConfig.ts` | Komposisi `Footage` (edit footage asli): file, bagian yang dipakai (`cuts`), transkrip per kata, B-roll |
 | `src/Footage.tsx` | Potongan footage di-crop 9:16, caption per kata dengan kata aktif berwarna aksen, B-roll fade in/out |
+| `src/audioConfig.ts` | Musik (volume, ducking, fade), cue voice-over dan SFX, volume audio asli footage |
+| `src/Soundtrack.tsx` | Memutar musik + VO + SFX di kedua komposisi; musik turun otomatis saat VO bicara |
 | `src/Root.tsx` | Dua komposisi, `Main` dan `Footage`; durasi dihitung otomatis |
 | `remotion.config.ts` | Render tidak pernah menimpa file yang sudah ada |
 | `public/` | Taruh salinan gambar, cutout, font, dan audio di sini |
@@ -62,15 +64,18 @@ npx remotion render src/index.ts Main ../../5_Review/renders/<Nama>_v1.0.mp4 --c
 
 Frame untuk stills: awal, tengah, akhir tiap shot. Contoh untuk shot di atas: 10, 40, 60, 120, 190, 200, 260, 330, 340, 400, 449.
 
-## Audio (opsional)
+## Audio
 
-Tambahkan di `Main.tsx` di dalam `<AbsoluteFill>` paling luar:
-```tsx
-import {Audio} from 'remotion';
-// ...
-<Audio src={staticFile('music.mp3')} volume={0.35} />
+Bikin voice-over, musik, dan SFX dengan ElevenLabs (`references/elevenlabs-audio.md`), salin ke `public/`, lalu isi `src/audioConfig.ts`:
+```ts
+export const AUDIO = {
+  music: 'music.mp3', musicVolume: 0.3, duckTo: 0.35, fadeInSeconds: 0.4, fadeOutSeconds: 1.0,
+  vo: [{file: 'vo1.mp3', at: 0.1, seconds: 1.35}] as Cue[],
+  sfx: [{file: 'whoosh.mp3', at: 1.3, seconds: 1, volume: 0.45}] as Cue[],
+  footageVolume: 1,
+};
 ```
-Hanya audio berlisensi jelas. Setelah render, cek loudness dengan `video_gate.py` (target sekitar −18 LUFS, true peak ≤ −1 dBTP). Terlalu pelan/keras: ubah `volume`, render versi baru.
+Hanya audio berlisensi jelas. Setelah render, cek dengan `video_gate.py` (sekitar −18 LUFS, true peak ≤ −1 dBTP). Loudness FAIL: `master_audio.py` ke file versi baru, jangan tebak-tebak volume.
 
 ## Masalah umum
 
@@ -78,6 +83,8 @@ Hanya audio berlisensi jelas. Setelah render, cek loudness dengan `video_gate.py
 |---|---|---|
 | `File ... already exists` | Proteksi tidak menimpa | Render ke nama versi baru (`_v1.1.mp4`) |
 | Gambar tidak muncul / 404 | File tidak di `public/` atau nama beda | Cek nama di `shots.ts` sama persis dengan file di `public/` |
+| Gate: Loudness FAIL | Level mix meleset | `python3 scripts/master_audio.py in_v1.2.mp4 out_v1.3.mp4 --lufs -18`, lalu gate lagi |
+| Musik senyap sebelum video selesai | Musik generate punya ending sendiri | Generate lebih panjang dengan "no fade-out, no ending" |
 | Gate: "gerak sangat halus" | Zoom pelan di gambar yang halus | Naikkan `zoomTo` (1.12–1.15), tambah `panX`, atau pakai cutout + plate |
 | Gate: "bagian beku" / "ekor beku" | Shot benar-benar diam | Pastikan tiap shot punya gerak sampai frame terakhir |
 | Teks terpotong | Kalimat terlalu panjang | Maksimal ±6 kata per teks layar, pecah jadi dua shot |

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brand Board</title>
+<!-- Warna, font, radius dibaca dari token. Ubah token, board ikut berubah. -->
+<link rel="stylesheet" href="../assets/brand-tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--color-surface); color: var(--color-text);
+         font-family: var(--font-body); font-weight: var(--weight-body, 400); line-height: 1.5; }
+  .board { max-width: 1600px; margin: 0 auto; padding: 48px 24px 64px; display: grid; gap: 20px;
+           grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+  .panel { background: var(--color-bg); border-radius: var(--radius-card, 16px); padding: 28px; min-height: 240px; }
+  .wide { grid-column: 1 / -1; }
+  .label { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--color-text-muted); margin: 0 0 16px; }
+  h1, .display { font-family: var(--font-display); font-weight: var(--weight-display, 800); line-height: 1.05; margin: 0; }
+  h1 { font-size: clamp(36px, 6vw, 72px); }
+  .cover { display: flex; flex-wrap: wrap; gap: 32px; align-items: center; justify-content: space-between; }
+  .cover img { max-height: 120px; max-width: 100%; }
+  .oneliner { font-size: 20px; max-width: 60ch; margin: 12px 0 0; }
+  .meta { color: var(--color-text-muted); font-size: 14px; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .sw { border-radius: 12px; overflow: hidden; border: 1px solid rgba(0,0,0,.08); }
+  .sw .chip { height: 88px; display: flex; align-items: flex-end; padding: 8px 10px; font-weight: 600; font-size: 14px; }
+  .sw .info { padding: 8px 10px; font-size: 13px; background: var(--color-bg); }
+  .sw code { font-size: 13px; }
+  .type .big { font-size: 56px; }
+  .type .body { font-size: 18px; max-width: 46ch; }
+  .post { aspect-ratio: 4 / 5; max-width: 360px; border-radius: 12px; overflow: hidden; position: relative;
+          background: var(--color-photo-1); display: flex; flex-direction: column; justify-content: space-between; padding: 24px; }
+  .post .display { font-size: 32px; color: var(--color-text); }
+  .post img.pack { position: absolute; right: 16px; bottom: 64px; max-height: 55%; max-width: 55%; object-fit: contain; }
+  .cta { display: inline-block; background: var(--color-primary); color: var(--color-on-primary); border-radius: var(--radius-pill, 999px);
+         padding: 10px 20px; font-family: var(--font-display); font-weight: var(--weight-display, 800); font-size: 16px; position: relative; }
+  .phone { width: 216px; aspect-ratio: 9 / 16; border-radius: 16px; background: var(--color-photo-2); position: relative; overflow: hidden; }
+  .safe { position: absolute; left: 11.1%; right: 12%; top: 12.8%; bottom: 15.6%; border: 1px dashed var(--color-text-muted); }
+  .caption { position: absolute; left: 50%; bottom: 20%; transform: translateX(-50%); background: var(--caption-bg); color: var(--caption-text);
+             font-family: var(--font-display); font-weight: var(--weight-display, 800); font-size: 15px; padding: 4px 10px; border-radius: 6px; white-space: nowrap; }
+  .caption b { color: var(--caption-highlight); }
+  .row { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  td, th { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--color-surface); }
+  th { color: var(--color-text-muted); font-weight: 600; }
+</style>
+</head>
+<body>
+<main class="board" id="board"></main>
+<script>
+/* Isi BOARD dari kit (brand-guidelines, copy-voice, video-brandkit). Semua teks berasal dari kit,
+   jangan menulis klaim baru di sini. */
+const BOARD = {
+  name: "Nama Brand",
+  version: "Brand Kit v1.0 · DRAFT",
+  oneLiner: "Satu kalimat positioning dari brand-guidelines §1.",
+  logo: "../assets/logo/Logo_Main_v1.0.png",
+  packshot: "",                       // mis. "../assets/packshots/Packshot_Nama_v1.0.jpg" (kosongkan kalau tidak ada)
+  googleFonts: "Plus+Jakarta+Sans:wght@400;600;800",  // sama dengan @import di brand-tokens.css
+  headline: "Headline contoh dari copy-voice",
+  cta: "CTA dari copy-voice §5",
+  caption: ["Kata", "kunci", "disorot"],  // kata ke-2 diberi warna highlight
+  personality: [["hangat", "lebay"], ["jujur", "kaku"], ["rapi", "dingin"]],
+};
+// [token, label, pasangan yang dicek kontrasnya]
+const ROLES = [
+  ["--color-bg", "Latar", "--color-text"], ["--color-surface", "Panel", "--color-text"],
+  ["--color-text", "Teks", "--color-bg"], ["--color-text-muted", "Teks sekunder", "--color-bg"],
+  ["--color-primary", "Primary", "--color-on-primary"], ["--color-accent", "Aksen", "--color-on-accent"],
+  ["--color-photo-1", "Foto 1", "--color-text"], ["--color-photo-2", "Foto 2", "--color-text"],
+  ["--caption-bg", "Kotak caption", "--caption-text"],
+];
+function rgbOf(cssVar) {
+  const probe = document.createElement("div");
+  probe.style.color = `var(${cssVar})`;
+  document.body.appendChild(probe);
+  const m = getComputedStyle(probe).color.match(/\d+(\.\d+)?/g) || [0, 0, 0];
+  probe.remove();
+  return m.slice(0, 3).map(Number);
+}
+const hex = (c) => "#" + c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("").toUpperCase();
+function lum(c) {
+  const l = c.map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+  return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2];
+}
+const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+
+if (BOARD.googleFonts) {
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = "https://fonts.googleapis.com/css2?family=" + BOARD.googleFonts + "&display=swap";
+  document.head.appendChild(link);
+}
+document.title = BOARD.name + " Brand Board";
+const swatches = ROLES.map(([v, label, pair]) => {
+  const c = rgbOf(v), r = ratio(c, rgbOf(pair));
+  return `<div class="sw"><div class="chip" style="background:var(${v});color:var(${pair})">${label}</div>
+    <div class="info"><code>${hex(c)}</code><br><code>${v}</code><br>vs <code>${pair}</code>: ${r.toFixed(1)}:1 ${r >= 4.5 ? "✓" : "✗"}</div></div>`;
+}).join("");
+const fontName = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).split(",")[0].replace(/["']/g, "").trim();
+document.getElementById("board").innerHTML = `
+  <section class="panel wide cover">
+    <div><p class="label">${esc(BOARD.version)}</p><h1>${esc(BOARD.name)}</h1><p class="oneliner">${esc(BOARD.oneLiner)}</p></div>
+    ${BOARD.logo ? `<img src="${esc(BOARD.logo)}" alt="Logo ${esc(BOARD.name)}" onerror="this.remove()">` : ""}
+  </section>
+  <section class="panel wide"><p class="label">Palet (dari brand-tokens.css)</p><div class="swatches">${swatches}</div></section>
+  <section class="panel type"><p class="label">Tipografi</p>
+    <p class="display big">Aa Bb 123</p><p class="meta">${esc(fontName("--font-display"))} · display</p>
+    <p class="body">Teks body untuk caption dan deskripsi produk, cukup besar dan mudah dibaca di layar HP.</p>
+    <p class="meta">${esc(fontName("--font-body"))} · body</p></section>
+  <section class="panel"><p class="label">Contoh post 4:5</p>
+    <div class="post"><p class="display">${esc(BOARD.headline)}</p>
+      ${BOARD.packshot ? `<img class="pack" src="${esc(BOARD.packshot)}" alt="" onerror="this.remove()">` : ""}
+      <span class="cta">${esc(BOARD.cta)}</span></div></section>
+  <section class="panel"><p class="label">Caption video 9:16 + safe zone</p>
+    <div class="row"><div class="phone"><div class="safe"></div>
+      <div class="caption">${BOARD.caption.map((w, i) => i === 1 ? `<b>${esc(w)}</b>` : esc(w)).join(" ")}</div></div>
+      <p class="meta" style="max-width:22ch">Garis putus-putus = area aman elemen diam (x 120–950, y 246–1620).</p></div></section>
+  <section class="panel"><p class="label">Kepribadian</p>
+    <table><tr><th>Kami</th><th>Tapi bukan</th></tr>
+    ${BOARD.personality.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join("")}</table></section>`;
+</script>
+</body>
+</html>

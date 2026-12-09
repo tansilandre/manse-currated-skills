@@ -21,7 +21,7 @@ from pathlib import Path
 
 MANIFEST_NAME = ".manse-currated-skills.json"
 
-CORE = ["studio-setup", "workplace-tidy", "prior-artifact-recovery", "brandkit", "copywriting"]
+CORE = ["studio-setup", "workplace-tidy", "prior-artifact-recovery", "brandkit", "copywriting", "brand-kit-builder"]
 IMAGE = ["image-generation", "image-editing", "visual-reference-sourcing",
          "generate-prompt-image-codex", "generate-actual-image-codex"]
 VIDEO = ["video-animation", "video-studio-ops", "video-script-director", "remotion-video-build",
@@ -250,6 +250,21 @@ def check_brand(studio: Path) -> tuple[list[dict], dict]:
     return rows, found
 
 
+def audio_row(studio: Path) -> dict:
+    """ElevenLabs access: only reports whether a key name is present, never its value."""
+    names = ("ELEVENLABS_API_KEY", "ELEVENLABS_APIKEY", "XI_API_KEY")
+    if any(os.environ.get(n) for n in names):
+        return {"item": "audio ElevenLabs", "status": "OK", "detail": "key ada di environment"}
+    env = studio / ".env"
+    if env.is_file():
+        for line in env.read_text(encoding="utf-8", errors="ignore").splitlines():
+            k, _, v = line.partition("=")
+            if k.strip() in names and v.strip():
+                return {"item": "audio ElevenLabs", "status": "OK", "detail": "key ada di .env studio (isinya tidak dibaca ke layar)"}
+    return {"item": "audio ElevenLabs", "status": "INFO",
+            "detail": "opsional: taruh ELEVENLABS_API_KEY di .env studio atau sambungkan MCP ElevenLabs untuk voice-over/musik/SFX"}
+
+
 def disk_row(studio: Path) -> dict:
     try:
         usage = shutil.disk_usage(studio if studio.exists() else Path.cwd())
@@ -342,6 +357,7 @@ def main() -> int:
     structure = check_structure(studio)
     brand, brand_found = check_brand(studio)
     disk = disk_row(studio)
+    audio = audio_row(studio)
     v = verdicts(tools, login, skills, structure, brand, agent)
     steps = next_steps(tools, login, skills, structure, brand, v, agent)
 
@@ -349,7 +365,7 @@ def main() -> int:
         print(json.dumps({
             "studio": str(studio), "agent": agent, "os": f"{platform.system()} {platform.release()}",
             "tools": tools, "login": login, "skills": skills, "skill_info": skill_info,
-            "structure": structure, "brand": brand, "brand_files": brand_found, "disk": disk,
+            "structure": structure, "brand": brand, "brand_files": brand_found, "disk": disk, "audio": audio,
             "verdict": v, "next_steps": steps,
         }, indent=2, ensure_ascii=False))
         return 0
@@ -360,7 +376,7 @@ def main() -> int:
     if skill_info.get("installed_commit"):
         print(f"Skill terpasang dari commit `{skill_info['installed_commit'][:7]}` "
               f"({skill_info.get('installed_at') or '?'})")
-    print("\n## Alat\n" + table(tools + [login, disk]))
+    print("\n## Alat\n" + table(tools + [login, audio, disk]))
     print("\n## Skill\n" + table(skills))
     print("\n## Studio & brand\n" + table(structure + brand))
     print("\n## Ringkasan")

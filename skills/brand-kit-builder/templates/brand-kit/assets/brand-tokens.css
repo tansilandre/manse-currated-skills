@@ -1,0 +1,60 @@
+/* BRAND TOKENS v1.0 (ganti judul ini dengan nama brand + tanggal)
+   Sumber: logo di 0_Source/..., website (URL + tanggal akses), jawaban pemilik (tanggal).
+   Satu sumber kebenaran untuk warna, font, dan bentuk. Pakai var(--...) di HTML dan Remotion;
+   jangan hardcode HEX di komponen.
+   Nilai bawaan di bawah adalah starter netral; setiap baris yang masih bertanda ASUMSI (dalam
+   kurung siku) menunggu diganti atau disetujui pemilik. check_kit.py menghitungnya. */
+
+/* Font: Google Fonts (lisensi OFL, bebas komersial). Untuk HTML, aktifkan baris ini dan
+   sesuaikan nama/weight dengan bagian Tipografi di brand-guidelines.md:
+   @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap");
+   Font komersial milik brand: taruh file di assets/fonts/ hanya kalau lisensinya mengizinkan,
+   lalu tulis @font-face di sini. */
+
+:root {
+  /* Warna brand (nama sendiri, dari logo / packshot / website) */
+  --brand-ink: #14213D;        /* [ASUMSI] starter netral */
+  --brand-main: #1D4ED8;       /* [ASUMSI] starter netral: ganti dengan warna dominan logo */
+  --brand-accent: #F59E0B;     /* [ASUMSI] starter netral */
+  --brand-paper: #FFFFFF;      /* [ASUMSI] starter netral */
+  --brand-mist: #F1F4F9;       /* [ASUMSI] starter netral */
+
+  /* Peran (dipakai komponen; check_kit.py mengecek kontrasnya) */
+  --color-bg: var(--brand-paper);
+  --color-surface: var(--brand-mist);
+  --color-text: var(--brand-ink);
+  --color-text-muted: #4B5563;  /* [ASUMSI] */
+  --color-primary: var(--brand-main);
+  --color-on-primary: #FFFFFF;
+  --color-accent: var(--brand-accent);
+  --color-on-accent: var(--brand-ink);
+
+  /* Netral foto (backdrop/props di prompt gambar) */
+  --color-photo-1: #F1F4F9;     /* [ASUMSI] */
+  --color-photo-2: #E5E7EB;     /* [ASUMSI] */
+
+  /* Caption video */
+  --caption-text: #FFFFFF;
+  --caption-bg: var(--brand-ink);
+  --caption-highlight: var(--brand-accent);
+
+  /* Tipografi */
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif; /* [ASUMSI] */
+  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;    /* [ASUMSI] */
+  --weight-display: 800;
+  --weight-body: 400;
+  --weight-strong: 600;
+
+  /* Bentuk */
+  --radius-pill: 999px;
+  --radius-card: 16px;
+  --radius-small: 6px;
+
+  /* Layout */
+  --space-unit: 8px;
+  --safe-margin-social: 80px;   /* konten 1080x1350 / 1080x1080 */
+  --video-safe-x-min: 120px;    /* 1080x1920: elemen diam di x 120–950, y 246–1620 */
+  --video-safe-x-max: 950px;
+  --video-safe-y-min: 246px;
+  --video-safe-y-max: 1620px;
+}

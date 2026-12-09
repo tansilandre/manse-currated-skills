@@ -27,6 +27,7 @@ export const FOOTAGE = {
   // Sisipan gambar dari sesi Image Generation, menutupi footage sebentar.
   broll: [{at: 5.0, duration: 1.6, image: 'scene-2.png'}] as Broll[],
   captionWords: 3, // jumlah kata yang tampil bersamaan
+  captionTopOnBroll: true, // caption pindah ke atas saat B-roll tampil (produk biasanya di bawah)
 };
 
 export const footageSeconds = () => FOOTAGE.cuts.reduce((sum, c) => sum + (c.to - c.from), 0);

@@ -3,34 +3,19 @@ import {
   AbsoluteFill,
   Img,
   Sequence,
-  continueRender,
-  delayRender,
   interpolate,
   spring,
   staticFile,
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
-import {BRAND, CROSSFADE, SHOTS, Shot} from './shots';
+import {BRAND, CROSSFADE, SHOTS, Shot, totalFrames} from './shots';
+import {Soundtrack} from './Soundtrack';
+import {FONT} from './brandFont';
 
 // Safe zone 1080x1920 untuk elemen diam: x 120–950, y 246–1620.
 const SAFE = {top: 246, right: 130, bottom: 300, left: 120};
 
-if (BRAND.fontFile) {
-  const handle = delayRender('Memuat font brand');
-  const face = new FontFace('BrandFont', `url(${staticFile(BRAND.fontFile)})`);
-  face
-    .load()
-    .then((loaded) => {
-      document.fonts.add(loaded);
-      continueRender(handle);
-    })
-    .catch((err) => {
-      console.error('Font brand gagal dimuat', err);
-      continueRender(handle);
-    });
-}
-const FONT = BRAND.fontFile ? `BrandFont, ${BRAND.fontFamily}` : BRAND.fontFamily;
 
 // Gambar diam yang tetap hidup: zoom pelan + geser sedikit, tidak pernah benar-benar diam.
 const KenBurns: React.FC<{src: string; duration: number; zoomTo?: number; panX?: number; depth?: number}> = ({
@@ -156,6 +141,7 @@ export const Main: React.FC = () => {
           </Sequence>
         );
       })}
+      <Soundtrack totalFrames={totalFrames()} />
     </AbsoluteFill>
   );
 };

@@ -116,6 +116,7 @@ My_Studio/
 **Video (Codex atau Claude Code)**
 - Edit footage asli: potong jeda dan salah ucap, caption per kata yang sinkron, B-roll dari sesi gambar, crop otomatis ke 9:16.
 - 8 format siap pakai: Talking Head Recut, Review Produk, Product Reveal, Ken Burns Story, Parallax Pop, Ads to Reel, Texture Loop, AI Shot Reel (Google Flow).
+- Audio dari ElevenLabs (API key di `.env` atau MCP): voice-over per shot dengan timing kata, musik latar dengan ducking otomatis, SFX, transkrip footage untuk caption, lalu `master_audio.py` ke −18 LUFS.
 - Klip AI dari Google Flow: start frame 9:16 berisi produk asli, draft 360p hemat credit, QC label, upscale 720p per klip, lalu dirangkai di Remotion. Selalu dengan batas credit dari user.
 - Starter Remotion yang sudah diuji render (1080×1920, 30 fps): Ken Burns, cutout melayang dengan bayangan, teks per kata di safe zone, crossfade; render tidak pernah menimpa file lama.
 - `video_gate.py`: ukuran, fps, durasi, codec, pix_fmt, audio, loudness LUFS + true peak, frame hitam, bagian beku, gerak MAD@5fps, ekor beku, sha256 → Gate Report Markdown.
@@ -125,7 +126,7 @@ My_Studio/
 - Installer satu baris untuk macOS/Linux/WSL (`install.sh`) dan Windows (`install.ps1`), juga bisa sebagai plugin Codex.
 - Bangun studio tanpa menimpa file yang sudah ada; skill lama otomatis dibackup ke `~/.codex/skills-backup/`.
 - `check_studio.py`: cek alat, login, skill, folder, brandkit, Brand Profile, lalu bilang langkah berikutnya.
-- Brand Profile: satu halaman brand (palet, STYLE BLOCK, identitas produk, whitelist klaim) supaya gambar dan video konsisten.
+- Brand kit: `brand-kit-builder` bikin kit lengkap dari logo/website/foto atau dari nol, lalu Brand Profile satu halaman (palet, STYLE BLOCK, identitas produk, whitelist klaim) supaya gambar dan video konsisten.
 
 ## Pasang, update, uninstall
 
@@ -163,7 +164,7 @@ Skill dibaca Codex di sesi **baru**. Setelah pasang/update, buka sesi baru.
 | `visual-reference-sourcing` | Image | Cari reference di luar Pinterest, keyword tajam anti AI-slop, QC gate wajib per reference | Buatan sendiri | MIT |
 | `generate-prompt-image-codex` | Image (cadangan) | Ubah ide/brief jadi prompt `gpt-image-2` + settings, atau varian | Buatan sendiri | MIT |
 | `generate-actual-image-codex` | Image (cadangan) | Panggil Images API OpenAI-compatible dengan API key sendiri, simpan + verifikasi file | Buatan sendiri | MIT |
-| `video-animation` | Video | Workflow video: edit footage (potong, caption per kata, B-roll) dan animasi gambar → Remotion → stills → render → `video_gate.py` → final | Buatan sendiri | MIT |
+| `video-animation` | Video | Workflow video: edit footage (potong, caption per kata, B-roll), animasi gambar, klip AI Google Flow, audio ElevenLabs (voice-over, musik, SFX, transkrip) → Remotion → stills → render → `video_gate.py` + mastering → final | Buatan sendiri | MIT |
 | `video-script-director` | Video | Cek fakta primer → script tiga beat → storyboard hook 0–3 s → material list → teks per network | [buildwithyerke.com](https://buildwithyerke.com/guides/paper-reels-script/) (diekstrak) | MIT |
 | `product-ads-reel` | Video | Iklan produk vertikal 15–30 s: hook 1,5 s, satu benefit, satu CTA, klaim dari whitelist brand | [buildwithyerke.com](https://buildwithyerke.com/guides/paper-reels-script/) (diadaptasi) | MIT |
 | `remotion-video-build` | Video | Scene dari satu reference clip, aturan craft, daftar larangan, sound by event, cek stills | [buildwithyerke.com](https://buildwithyerke.com/guides/paper-reels-build/) (diekstrak) | MIT |
@@ -173,6 +174,7 @@ Skill dibaca Codex di sesi **baru**. Setelah pasang/update, buka sesi baru.
 | `video-studio-ops` | Video | SOP studio video: tahap, tiga gate, jalur idea-to-publish, kontrak task, cap fix round, retro | [buildwithyerke.com](https://buildwithyerke.com/systems/video-studio/) (diekstrak) | MIT |
 | `video-worktree-hygiene` | Video | Satu video = satu folder = satu branch = satu worktree; merge dan bersih-bersih setelah publish | [buildwithyerke.com](https://buildwithyerke.com/guides/parallel-workers-own-worktree/) (diekstrak) | MIT |
 | `watch` | Video | Tonton video apa pun (URL/lokal): frame scene-aware, OCR, transkrip Whisper lokal, indeks untuk pertanyaan lanjutan | [oxbshw/watch-skill](https://github.com/oxbshw/watch-skill) | MIT |
+| `brand-kit-builder` | Bersama | Bikin brand kit dari brandkit lama, logo/website/foto, atau dari nol (maks 6 pertanyaan): ekstrak warna & token, kit gambar/video/copy, Brand Profile, QC kontras + klaim bersumber | Buatan sendiri | MIT |
 | `workplace-tidy` | Bersama | Struktur folder kerja rapi, versi lama tidak tertimpa | [tansilandre/workplace-tidy](https://github.com/tansilandre/workplace-tidy) | MIT |
 | `brandkit` | Bersama | Brand-guidelines board, logo system, identity deck, template brand | [nexu-io/open-design](https://github.com/nexu-io/open-design/blob/main/skills/brandkit/SKILL.md) (diadaptasi) | Apache-2.0 |
 | `copywriting` | Bersama | Copywriting hook Indonesia, riset dulu (voice of customer, kompetitor, angka bersumber), blacklist AI-tells | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills/blob/main/skills/copywriting/SKILL.md) (diadaptasi) | MIT |
@@ -181,7 +183,7 @@ Skill dibaca Codex di sesi **baru**. Setelah pasang/update, buka sesi baru.
 | `product-research` | Riset | Discovery: pilih metode, screener, panduan wawancara, skor bukti jadi insight | [borghei/Claude-Skills](https://github.com/borghei/Claude-Skills/tree/main/research-ops/product-research) | MIT + Commons Clause |
 | `synthetic-buyer-panel` | Riset | Panel pembeli simulasi: buy rate, objection, koridor harga (directional, bukan bukti demand nyata) | [borghei/Claude-Skills](https://github.com/borghei/Claude-Skills/tree/main/research-ops/synthetic-buyer-panel) | MIT + Commons Clause |
 
-Bundle installer (`bundles.txt`): **core** (selalu ikut) = studio-setup, workplace-tidy, prior-artifact-recovery, brandkit, copywriting · **image** · **video** · **research**.
+Bundle installer (`bundles.txt`): **core** (selalu ikut) = studio-setup, workplace-tidy, prior-artifact-recovery, brandkit, copywriting, brand-kit-builder · **image** · **video** · **research**.
 
 ## Masalah umum
 

@@ -63,6 +63,8 @@ Tips dari uji coba:
 | Output | x2 | dua versi untuk dipilih, masih murah |
 | Flow agent (tombol di sebelah kirim) | mati | kalau nyala, prompt ditulis ulang |
 
+**Talking head (orang bicara ke kamera):** pakai **Veo 3.1 Lite**. Saat diuji: hanya 720p, 8 detik, 10 credit per take (x2 = 20), dan Veo membuat suara bicara bahasa Indonesia dengan lip-sync sendiri. Tulis angka di prompt seperti diucapkan ("pH lima koma lima"); caption tetap menulis "pH 5,5". Transkrip otomatis sering salah menulis nama brand (uji coba: "Dermally" ditulis "Dermoly"/"Dermaly", padahal pengucapannya diterima pemilik brand). Jadi koreksi nama di caption, dan minta user sendiri yang mendengarkan pengucapan sebelum memilih take.
+
 **Budget:** sebelum generate apa pun, minta user menyebut batas credit. Menu setting menampilkan "Generating will use N credits"; cek angka itu tiap shot, jumlahkan, dan berhenti sebelum melewati batas. Contoh Dermally: (3+4+5+3+4) detik × 2 versi = 38 credit.
 
 ## 4. Generate per shot
@@ -104,14 +106,15 @@ Ikon download di editor Scene langsung mengekspor mp4 tanpa menu, di resolusi kl
 
 ## 8. Masuk ke Remotion
 
-Bagian ini belum diuji ujung-ke-ujung, jadi cek stills dulu sebelum render.
+Diuji 2026-12-09 dengan klip talking head Veo (720x1280, 24 fps, 7,9 s): transkrip ElevenLabs → komposisi `Footage` (caption per kata, B-roll packshot asli saat nama produk diucapkan, musik tipis) → render 1080x1920 → `video_gate.py`. Audio Veo keras (−14,6 LUFS, true peak −0,7), jadi gate GAGAL sampai dimaster dengan `master_audio.py` (−17,8 LUFS, LOLOS).
+- Talking head: `elevenlabs_audio.py stt` untuk timing kata, koreksi nama brand di caption, B-roll packshot asli saat produk disebut (label 720p lembut), `captionTopOnBroll: true` supaya caption tidak menutupi produk. Audio asli klip dipakai (`footageVolume: 1`), musik sangat pelan (`musicVolume` ±0,1).
 - Gabungkan klip terpilih (urut shot) jadi satu file. Klip Flow punya codec yang sama, jadi bisa tanpa encode ulang:
   ```bash
   printf "file '%s'\n" S1.mp4 S2.mp4 S3.mp4 S4.mp4 S5.mp4 > list.txt
   ffmpeg -f concat -safe 0 -i list.txt -c copy public/flow.mp4
   ```
 - Pakai komposisi `Footage` (bagian 4b): `file: 'flow.mp4'`, `cuts` untuk memangkas tiap shot sampai total 15 detik, `broll` untuk menempel packshot/end card asli, `words` boleh diisi teks layar bertimer.
-- Klip Flow berisi audio buatan AI. Ganti dengan musik berlisensi atau buat video tanpa suara (`--no-audio-ok` di `video_gate.py`).
+- Klip Flow tanpa dialog berisi audio buatan AI: bisukan (`footageVolume: 0` di `src/audioConfig.ts`) lalu isi musik/VO dari ElevenLabs (`references/elevenlabs-audio.md`), atau video tanpa suara (`--no-audio-ok`). Klip talking head: pakai audio aslinya.
 - Teks layar, logo, klaim (whitelist), dan end card dibuat di Remotion, bukan di Flow.
 - QC akhir tetap dengan `video_gate.py`.
 
@@ -134,4 +137,4 @@ Langkah berikutnya: pilih versi per shot, lalu upscale 720p (perlu izin download
 - Jangan download atau ekspor tanpa izin user.
 - Jangan minta Flow menulis teks, logo, atau klaim.
 - Jangan memakai packshot iklan jadi sebagai start frame.
-- Mode **Ingredients** dan **Characters** belum diuji. Kalau mau dicoba, bilang ke user dan pakai 360p.
+- Mode **Ingredients** belum diuji. **Characters**: membuat karakter sudah dicoba (+ → Create character → Add from project, isi nama + Character info, voice kustom, potret bersih; tidak ada biaya credit yang tampil), tetapi memakai karakter di Video → Ingredients belum diuji. Kalau prompt menolak dengan "The selected model does not support the added ingredients", hapus ingredient yang terpasang otomatis di kotak prompt. Kalau mau dicoba, bilang ke user dan pakai 360p.
