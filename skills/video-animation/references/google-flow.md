@@ -107,6 +107,7 @@ Ikon download di editor Scene langsung mengekspor mp4 tanpa menu, di resolusi kl
 ## 8. Masuk ke Remotion
 
 Diuji 2026-12-09 dengan klip talking head Veo (720x1280, 24 fps, 7,9 s): transkrip ElevenLabs → komposisi `Footage` (caption per kata, B-roll packshot asli saat nama produk diucapkan, musik tipis) → render 1080x1920 → `video_gate.py`. Audio Veo keras (−14,6 LUFS, true peak −0,7), jadi gate GAGAL sampai dimaster dengan `master_audio.py` (−17,8 LUFS, LOLOS).
+Diuji juga 2026-12-09 dengan 5 shot produk (scene Flow 360p, 19 s): suara AI dibisukan (`footageVolume: 0`), 5 `cuts` dipangkas ke 15 s, 4 baris VO + musik ElevenLabs, packshot asli sebagai B-roll di shot terakhir → render 1080x1920 → −20,2 LUFS (GAGAL) → `master_audio.py` → −18,0 LUFS, LOLOS. Klip 360p yang dibesarkan ke 1080x1920 terlihat lembut tapi masih layak untuk draft; untuk final, upscale 720p dulu.
 - Talking head: `elevenlabs_audio.py stt` untuk timing kata, koreksi nama brand di caption, B-roll packshot asli saat produk disebut (label 720p lembut), `captionTopOnBroll: true` supaya caption tidak menutupi produk. Audio asli klip dipakai (`footageVolume: 1`), musik sangat pelan (`musicVolume` ±0,1).
 - Gabungkan klip terpilih (urut shot) jadi satu file. Klip Flow punya codec yang sama, jadi bisa tanpa encode ulang:
   ```bash
