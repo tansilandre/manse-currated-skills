@@ -18,6 +18,7 @@ Bahasa ke user: Indonesia santai. Nama model, path, dan perintah tetap apa adany
 2. Baca Brand Profile terbaru: `../1_Brand/Brand_Profile_v*.md` (versi tertinggi). Ambil STYLE BLOCK, NEGATIVE BLOCK, palet, identitas produk, dan whitelist klaim dari situ.
    - Belum ada profile? Baca brandkit di `../0_Source/` langsung, dan sarankan user membuat profile di sesi root (skill `studio-setup`).
 3. Cek mesin: skill sistem `imagegen` ada dan tool `image_gen` terlihat di sesi ini. Kalau tidak: minta user cek `codex login status` dan buka sesi baru setelah login. **Jangan diam-diam pindah ke API key.**
+   - Sedang berjalan di **Claude Code**? Claude tidak punya generator gambar bawaan. Katakan terus terang, lalu tawarkan: (a) generate di Codex dengan langganan ChatGPT, (b) pakai foto milik user (rapikan, beri nama versi, catat di Handoff_Log), atau (c) tulis brief + prompt sekarang supaya tinggal dijalankan di Codex.
 4. Laporkan singkat (3 baris): mesin siap / tidak, Brand Profile yang dipakai, packshot yang ditemukan.
 
 ## 1. Mesin gambar

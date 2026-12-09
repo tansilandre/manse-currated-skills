@@ -1,6 +1,6 @@
 ---
 name: studio-setup
-description: "Harness Content Studio untuk Codex: bangun folder studio (Image Generation + Video Animation), cek alat/login/skill/brandkit dengan check_studio.py, buat Brand Profile dari brandkit, dan update/perbaiki/uninstall skill dari repo manse-currated-skills. Pakai saat setup studio pertama kali (Prompt 1), saat user bilang cek studio, studio rusak, update skill, pasang di PC lain, buat brand profile, atau brandkit baru masuk."
+description: "Harness Content Studio untuk Codex dan Claude Code: bangun folder studio (Image Generation + Video Animation), cek alat/login/skill/brandkit dengan check_studio.py, buat Brand Profile dari brandkit, dan update/perbaiki/uninstall skill dari repo manse-currated-skills. Pakai saat setup studio pertama kali (Prompt 1), saat user bilang cek studio, studio rusak, update skill, pasang di PC lain, buat brand profile, atau brandkit baru masuk."
 metadata:
   version: 2.0.0
   repo: https://github.com/tansilandre/manse-currated-skills
@@ -38,7 +38,9 @@ Jalankan berurutan dan tunjukkan output tiap langkah.
    - macOS / Linux: `curl -fsSL https://raw.githubusercontent.com/tansilandre/manse-currated-skills/main/install.sh | bash -s -- --studio .`
    - Windows PowerShell: `$s = irm https://raw.githubusercontent.com/tansilandre/manse-currated-skills/main/install.ps1; & ([scriptblock]::Create($s)) -Studio .`
 
-   Installer tidak pernah menimpa file studio yang sudah ada, dan membackup skill lama ke `$CODEX_HOME/skills-backup/<waktu>/`.
+   Sedang berjalan di **Claude Code**? Tambahkan `--agent claude` (Windows: `-Agent claude`) supaya skill masuk ke `$CLAUDE_CONFIG_DIR/skills` (default `~/.claude/skills`). Punya dua-duanya: `--agent both`.
+
+   Installer tidak pernah menimpa file studio yang sudah ada, dan membackup skill lama ke `skills-backup/<waktu>/` di sebelah folder skill.
 
    Kalau installer tidak bisa dijalankan, bangun manual: salin isi `templates/studio/` ke folder studio **tanpa menimpa** file yang sudah ada.
 

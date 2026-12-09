@@ -1,22 +1,22 @@
 # manse-currated-skills
 
-Skill kurasi + harness untuk **Codex**: studio **Image Generation** dan **Video Animation** yang saling nyambung. Sekali pasang, bisa dipakai di komputer siapa saja (macOS, Windows, Linux).
+Skill kurasi + harness untuk **Codex (ChatGPT)** dan **Claude Code**: studio **Image Generation** dan **Video** yang saling nyambung. Sekali pasang, bisa dipakai di komputer siapa saja (macOS, Windows, Linux).
 
 - Gambar dibuat dengan tool bawaan Codex `image_gen` (cukup login ChatGPT, tanpa API key).
-- Gambar yang disetujui langsung jadi bahan video animasi (Remotion), di sesi Codex terpisah yang bisa jalan bersamaan.
+- Video: edit footage asli (potong jeda, caption per kata, B-roll) dan animasi dari gambar dengan Remotion, di Codex **atau** Claude Code.
 - Setiap hasil dicek dengan angka, bukan klaim: ukuran, transparansi, loudness, frame beku, sha256.
 
-**Yang kamu butuhkan:** Codex (aplikasi atau CLI) dengan akun ChatGPT. Untuk video: Node.js 18+ dan ffmpeg (Codex bisa bantu memasang setelah kamu setuju).
+**Yang kamu butuhkan:** langganan ChatGPT (untuk Codex) **atau** Claude (untuk Claude Code). Gambar AI hanya ada di Codex; pengguna Claude tetap bisa edit video dari footage dan foto sendiri. Untuk video: Node.js 18+ dan ffmpeg (Codex/Claude bisa bantu memasang setelah kamu setuju).
 
 ## Mulai dalam 3 prompt
 
 | Langkah | Buka Codex di folder | Tempel | Hasil |
 |---|---|---|---|
-| 1. Setup (sekali) | folder kosong, mis. `Documents/My_Studio` | Prompt 1 | Skill terpasang, studio jadi, Brand Profile dibuat |
-| 2. Gambar | `My_Studio/2_Image_Generation` | Prompt 2 | 3 ide gambar dari brand kamu, siap digenerate |
-| 3. Video | `My_Studio/3_Video_Animation` | Prompt 3 | 3 ide video dari gambar yang sudah ada |
+| 1. Setup (sekali) | folder kosong, mis. `Documents/My_Studio` | Prompt 1 (versi Codex atau Claude) | Skill terpasang, studio jadi, Brand Profile dibuat |
+| 2. Gambar (Codex) | `My_Studio/2_Image_Generation` | Prompt 2 | 3 ide gambar dari brand kamu, siap digenerate |
+| 3. Video (Codex/Claude) | `My_Studio/3_Video_Animation` | Prompt 3 | 3 ide video dari footage dan gambar yang ada |
 
-Langkah 2 dan 3 dibuka di **sesi Codex baru** masing-masing, dan boleh jalan bersamaan. Punya brandkit, logo, atau foto produk? Taruh di `My_Studio/0_Source/` sebelum atau sesudah Prompt 1.
+Langkah 2 dan 3 dibuka di **sesi baru** masing-masing, dan boleh jalan bersamaan. Punya brandkit, logo, atau foto produk? Taruh di `My_Studio/0_Source/` sebelum atau sesudah Prompt 1.
 
 ### Prompt 1 — Setup studio
 
@@ -34,7 +34,23 @@ Siapkan Content Studio (Image Generation + Video Animation) di folder ini, pakai
 Jangan bikin gambar atau video dulu. Tanya saya sebelum memasang software lain.
 ```
 
-### Prompt 2 — Image Generation
+### Prompt 1 versi Claude Code
+
+Pakai Claude, bukan Codex? Buka Claude Code (aplikasi Claude tab Code, atau `claude` di terminal) di folder studio, lalu tempel:
+
+```text
+Siapkan Content Studio (video editing + animasi) di folder ini, pakai repo https://github.com/tansilandre/manse-currated-skills.
+
+1. Pasang skill + harness untuk Claude Code di komputer ini dan bangun studio di folder ini dengan installer resmi. Pilih perintah sesuai OS saya, dan minta izin kalau perlu:
+   - macOS / Linux: curl -fsSL https://raw.githubusercontent.com/tansilandre/manse-currated-skills/main/install.sh | bash -s -- --agent claude --studio .
+   - Windows: $s = irm https://raw.githubusercontent.com/tansilandre/manse-currated-skills/main/install.ps1; & ([scriptblock]::Create($s)) -Agent claude -Studio .
+2. Lalu buka skill studio-setup yang baru terpasang (folder skills Claude, biasanya ~/.claude/skills/studio-setup/SKILL.md) dan ikuti bagian "Setup pertama" sampai selesai, termasuk Brand Profile dari brandkit di 0_Source/. Kalau 0_Source/ kosong, tawarkan pilihannya ke saya.
+3. Tutup dengan tabel singkat: apa yang sudah siap, apa yang kurang, dan langkah saya berikutnya.
+
+Jangan bikin video dulu. Tanya saya sebelum memasang software lain.
+```
+
+### Prompt 2 — Image Generation (Codex)
 
 Buka **sesi Codex baru** di `My_Studio/2_Image_Generation`, lalu tempel:
 
@@ -44,17 +60,17 @@ Kamu studio Image Generation saya. Ikuti AGENTS.md di folder ini dan skill image
 Mulai dengan cek cepat (tool image_gen, Brand Profile, packshot produk), lalu tawarkan 3 ide gambar pertama yang cocok untuk brand saya dan tanya mana yang mau dibuat duluan.
 ```
 
-### Prompt 3 — Video Animation
+### Prompt 3 — Video (Codex atau Claude Code)
 
-Buka **sesi Codex baru** lagi di `My_Studio/3_Video_Animation`, lalu tempel:
+Buka **sesi baru** di `My_Studio/3_Video_Animation` (Codex atau Claude Code), lalu tempel:
 
 ```text
-Kamu studio Video Animation saya. Ikuti AGENTS.md di folder ini dan skill video-animation.
+Kamu studio video saya. Ikuti AGENTS.md di folder ini dan skill video-animation.
 
-Mulai dengan cek cepat (node, ffmpeg, gambar siap pakai di ../2_Image_Generation/99_Output), lalu tawarkan 3 ide video pendek dari gambar yang ada dan tanya mana yang mau dibuat duluan. Kalau gambarnya belum cukup, buatkan Asset Request untuk sesi gambar.
+Mulai dengan cek cepat (node, ffmpeg, footage di ../0_Source, gambar siap pakai di ../2_Image_Generation/99_Output), lalu tawarkan 3 ide video pendek dari bahan yang ada dan tanya mana yang mau dibuat duluan. Kalau bahannya belum cukup, bilang apa yang perlu saya rekam atau buatkan Asset Request untuk sesi gambar.
 ```
 
-Setelah itu cukup ngobrol biasa: *"buat 3 foto produk untuk feed"*, *"bikin cutout transparan botolnya"*, *"animasikan Hero_v1.0 jadi reels 15 detik"*.
+Setelah itu cukup ngobrol biasa: *"buat 3 foto produk untuk feed"*, *"bikin cutout transparan botolnya"*, *"potong rekaman ini jadi reels 30 detik pakai caption"*, *"animasikan Hero_v1.0 jadi reels 15 detik"*.
 
 Teks prompt yang sama ada di [`prompts/`](prompts/) kalau mau disalin dari file.
 
@@ -75,7 +91,7 @@ flowchart LR
 | Gate 2 | Hasil di-QC (`image_qc.py` + mata), kamu pilih | Stills disetujui sebelum render mp4 |
 | Gate 3 | Final masuk `99_Output/` + Handoff_Log | Render lolos `video_gate.py`, final masuk `99_Output/` |
 
-Kenapa dua sesi: tiap sesi Codex hanya menulis di foldernya sendiri, jadi gambar dan video tidak saling tabrak. Sesi video hanya *membaca* hasil sesi gambar lalu menyalin ke foldernya. Detail lengkap: [docs/WORKFLOW.md](docs/WORKFLOW.md).
+Kenapa dua sesi: tiap sesi (Codex atau Claude Code) hanya menulis di foldernya sendiri, jadi gambar dan video tidak saling tabrak. Sesi video hanya *membaca* hasil sesi gambar lalu menyalin ke foldernya. Detail lengkap: [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
 ### Struktur studio
 
@@ -97,7 +113,8 @@ My_Studio/
 - Bahan video: scene bersih tanpa teks, cutout produk transparan, plate latar untuk parallax, detail shot.
 - `image_qc.py`: ukuran, aspek, alpha + persentase transparan, ukuran file, sha256, baris Handoff_Log.
 
-**Video Animation**
+**Video (Codex atau Claude Code)**
+- Edit footage asli: potong jeda dan salah ucap, caption per kata yang sinkron, B-roll dari sesi gambar, crop otomatis ke 9:16.
 - 5 format siap pakai: Product Reveal, Ken Burns Story, Parallax Pop, Ads to Reel, Texture Loop.
 - Starter Remotion yang sudah diuji render (1080×1920, 30 fps): Ken Burns, cutout melayang dengan bayangan, teks per kata di safe zone, crossfade; render tidak pernah menimpa file lama.
 - `video_gate.py`: ukuran, fps, durasi, codec, pix_fmt, audio, loudness LUFS + true peak, frame hitam, bagian beku, gerak MAD@5fps, ekor beku, sha256 → Gate Report Markdown.
@@ -125,6 +142,7 @@ $s = irm https://raw.githubusercontent.com/tansilandre/manse-currated-skills/mai
 
 | Mau apa | macOS / Linux | Windows |
 |---|---|---|
+| Pasang untuk Claude Code | `... \| bash -s -- --agent claude` (`both` untuk dua-duanya) | `... -Agent claude` |
 | Update ke versi terbaru | jalankan perintah yang sama (tanpa `--studio` juga boleh) | sama |
 | Pasang sebagian | `... \| bash -s -- --only image` (`image`, `video`, `research`) | `... -Only image` |
 | Lihat daftar skill | `... \| bash -s -- --list` | `... -List` |
@@ -144,7 +162,7 @@ Skill dibaca Codex di sesi **baru**. Setelah pasang/update, buka sesi baru.
 | `visual-reference-sourcing` | Image | Cari reference di luar Pinterest, keyword tajam anti AI-slop, QC gate wajib per reference | Buatan sendiri | MIT |
 | `generate-prompt-image-codex` | Image (cadangan) | Ubah ide/brief jadi prompt `gpt-image-2` + settings, atau varian | Buatan sendiri | MIT |
 | `generate-actual-image-codex` | Image (cadangan) | Panggil Images API OpenAI-compatible dengan API key sendiri, simpan + verifikasi file | Buatan sendiri | MIT |
-| `video-animation` | Video | Workflow video: gambar → Remotion → stills → render → `video_gate.py` → final | Buatan sendiri | MIT |
+| `video-animation` | Video | Workflow video: edit footage (potong, caption per kata, B-roll) dan animasi gambar → Remotion → stills → render → `video_gate.py` → final | Buatan sendiri | MIT |
 | `video-script-director` | Video | Cek fakta primer → script tiga beat → storyboard hook 0–3 s → material list → teks per network | [buildwithyerke.com](https://buildwithyerke.com/guides/paper-reels-script/) (diekstrak) | MIT |
 | `product-ads-reel` | Video | Iklan produk vertikal 15–30 s: hook 1,5 s, satu benefit, satu CTA, klaim dari whitelist brand | [buildwithyerke.com](https://buildwithyerke.com/guides/paper-reels-script/) (diadaptasi) | MIT |
 | `remotion-video-build` | Video | Scene dari satu reference clip, aturan craft, daftar larangan, sound by event, cek stills | [buildwithyerke.com](https://buildwithyerke.com/guides/paper-reels-build/) (diekstrak) | MIT |
@@ -169,7 +187,7 @@ Bundle installer (`bundles.txt`): **core** (selalu ikut) = studio-setup, workpla
 | Gejala | Solusi |
 |---|---|
 | `image_gen` tidak muncul di sesi gambar | Login Codex dengan akun ChatGPT (`codex login` atau di aplikasi), update Codex, lalu buka sesi baru. Skill ini tidak diam-diam pindah ke API key. |
-| Skill tidak terbaca | Buka sesi Codex baru. Cek dengan `python3 ~/.codex/skills/studio-setup/scripts/check_studio.py .` |
+| Skill tidak terbaca | Buka sesi baru. Cek dengan `python3 ~/.codex/skills/studio-setup/scripts/check_studio.py .` (Claude: `~/.claude/skills/...`) |
 | Codex minta izin jaringan/akses saat setup | Setujui: installer perlu internet dan menulis ke `~/.codex/skills`. |
 | Windows: `python3` tidak dikenal | Pakai `py` (Python launcher), atau pasang Python dari python.org / `winget install Python.Python.3.12`. |
 | Video: `node`/`ffmpeg` tidak ada | macOS `brew install node ffmpeg` · Windows `winget install OpenJS.NodeJS.LTS Gyan.FFmpeg` · Ubuntu `sudo apt install nodejs npm ffmpeg` |

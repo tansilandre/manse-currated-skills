@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Check a Codex Content Studio: tools, Codex login, skills, folders, brandkit.
+"""Check a Content Studio for Codex or Claude Code: tools, login, skills, folders, brandkit.
 
 Usage:
-    python3 check_studio.py [STUDIO_DIR] [--json] [--codex-home DIR] [--no-login-check]
+    python3 check_studio.py [STUDIO_DIR] [--agent auto|codex|claude] [--json] [--no-login-check]
 
 Read-only: it never installs, edits, or deletes anything. Works with Python 3.8+
 on macOS, Linux, and Windows (standard library only).
@@ -65,7 +65,7 @@ def version_tuple(text: str) -> tuple[int, ...]:
     return tuple(int(x) for x in m.groups() if x is not None)
 
 
-def check_tools() -> list[dict]:
+def check_tools(agent: str = "codex") -> list[dict]:
     specs = [
         # name, command, needed for, minimum version
         ("git", ["git", "--version"], "install/update", None),
@@ -74,7 +74,8 @@ def check_tools() -> list[dict]:
         ("npm", ["npm", "--version"], "video (Remotion)", None),
         ("ffmpeg", ["ffmpeg", "-version"], "video QC", None),
         ("ffprobe", ["ffprobe", "-version"], "video QC", None),
-        ("codex", ["codex", "--version"], "semua", None),
+        ("codex", ["codex", "--version"], "semua", None) if agent == "codex"
+        else ("claude", ["claude", "--version"], "semua (atau aplikasi Claude, tab Code)", None),
     ]
     rows = []
     for name, cmd, needed, minimum in specs:
@@ -120,7 +121,7 @@ def plugin_skill_dirs(codex_home: Path) -> list[Path]:
     return found
 
 
-def check_skills(codex_home: Path) -> tuple[list[dict], dict]:
+def check_skills(codex_home: Path, agent: str = "codex") -> tuple[list[dict], dict]:
     skills_dir = codex_home / "skills"
     manifest = {}
     mpath = skills_dir / MANIFEST_NAME
@@ -129,7 +130,7 @@ def check_skills(codex_home: Path) -> tuple[list[dict], dict]:
             manifest = json.loads(mpath.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             manifest = {}
-    search = [skills_dir] + plugin_skill_dirs(codex_home)
+    search = [skills_dir] + (plugin_skill_dirs(codex_home) if agent == "codex" else [])
     expected = manifest.get("skills") or (CORE + IMAGE + VIDEO)
 
     def where(name: str):
@@ -152,10 +153,15 @@ def check_skills(codex_home: Path) -> tuple[list[dict], dict]:
         if missing:
             detail += " · kurang: " + ", ".join(missing)
         rows.append({"item": f"skill {group}", "status": status, "detail": detail})
-    imagegen = skills_dir / ".system" / "imagegen" / "SKILL.md"
-    rows.append({"item": "skill sistem imagegen", "status": "OK" if imagegen.is_file() else "MISSING",
-                 "detail": "tool bawaan image_gen" if imagegen.is_file()
-                 else "update Codex (`codex update`) lalu buka sesi baru"})
+    if agent == "codex":
+        imagegen = skills_dir / ".system" / "imagegen" / "SKILL.md"
+        rows.append({"item": "skill sistem imagegen", "status": "OK" if imagegen.is_file() else "MISSING",
+                     "detail": "tool bawaan image_gen" if imagegen.is_file()
+                     else "update Codex (`codex update`) lalu buka sesi baru"})
+    else:
+        rows.append({"item": "generate gambar", "status": "INFO",
+                     "detail": "Claude tidak punya generator gambar bawaan: pakai Codex (langganan ChatGPT) "
+                               "atau foto sendiri"})
     info = {
         "skills_dir": str(skills_dir),
         "plugin_dirs": [str(p) for p in search[1:]],
@@ -235,7 +241,7 @@ def check_brand(studio: Path) -> tuple[list[dict], dict]:
         "item": "Brand Profile",
         "status": "OK" if latest else "MISSING",
         "detail": latest.relative_to(studio).as_posix() if latest
-        else "belum ada: minta Codex membuat dari brandkit (skill studio-setup)",
+        else "belum ada: minta Codex/Claude membuat dari brandkit (skill studio-setup)",
     })
     handoff = studio / "2_Image_Generation" / "99_Output"
     n_ready = sum(1 for p in walk(handoff) if p.suffix.lower() in IMAGE_EXT) if handoff.is_dir() else 0
@@ -254,12 +260,12 @@ def disk_row(studio: Path) -> dict:
         return {"item": "ruang disk", "status": "UNKNOWN", "detail": str(exc)}
 
 
-def verdicts(tools, login, skills, structure, brand) -> dict:
+def verdicts(tools, login, skills, structure, brand, agent="codex") -> dict:
     t = {r["item"]: r["status"] for r in tools}
     s = {r["item"]: r["status"] for r in skills}
     st_ok = all(r["status"] == "OK" for r in structure if r["item"] != "root rapi")
     brand_ok = any(r["status"] == "OK" for r in brand if r["item"] in {"brandkit (0_Source)", "Brand Profile"})
-    image_ok = (login["status"] in {"OK", "WARN", "UNKNOWN", "SKIPPED"}
+    image_ok = (agent == "codex" and login["status"] in {"OK", "WARN", "UNKNOWN", "SKIPPED"}
                 and s.get("skill core") == "OK" and s.get("skill image") == "OK"
                 and s.get("skill sistem imagegen") == "OK" and st_ok)
     video_ok = (all(t.get(k) == "OK" for k in ("node", "npm", "ffmpeg", "ffprobe"))
@@ -267,7 +273,7 @@ def verdicts(tools, login, skills, structure, brand) -> dict:
     return {"image_session": image_ok, "video_session": video_ok, "brand": brand_ok}
 
 
-def next_steps(tools, login, skills, structure, brand, v) -> list[str]:
+def next_steps(tools, login, skills, structure, brand, v, agent="codex") -> list[str]:
     steps = []
     if any(r["status"] != "OK" for r in structure if r["item"] != "root rapi"):
         steps.append("Bangun struktur studio: jalankan installer dengan opsi studio (lihat README repo).")
@@ -282,18 +288,22 @@ def next_steps(tools, login, skills, structure, brand, v) -> list[str]:
     if login["status"] == "WARN":
         steps.append("Tool image_gen butuh login ChatGPT. Di sesi gambar, pastikan image_gen tersedia; "
                      "kalau tidak, jalankan `codex login` lalu buka sesi baru.")
-    missing_tools = [r["item"] for r in tools if r["status"] in {"MISSING", "OLD"} and r["item"] != "codex"]
+    missing_tools = [r["item"] for r in tools if r["status"] in {"MISSING", "OLD"} and r["item"] not in {"codex", "claude"}]
     if missing_tools:
         steps.append("Pasang/upgrade alat untuk video: " + ", ".join(missing_tools)
                      + " (minta Codex menunjukkan perintah resmi untuk OS kamu, lalu setujui).")
     if not v["brand"]:
-        steps.append("Taruh brandkit (panduan, packshot produk, logo) di 0_Source/, atau minta Codex membuat Brand Profile awal dari website/Instagram brand.")
+        steps.append("Taruh brandkit (panduan, packshot produk, logo) di 0_Source/, atau minta Codex/Claude membuat Brand Profile awal dari website/Instagram brand.")
     elif not any(r["item"] == "Brand Profile" and r["status"] == "OK" for r in brand):
-        steps.append("Minta Codex membuat 1_Brand/Brand_Profile_v1.0.md dari brandkit (skill studio-setup).")
+        steps.append("Minta Codex/Claude membuat 1_Brand/Brand_Profile_v1.0.md dari brandkit (skill studio-setup).")
+    app = "Codex" if agent == "codex" else "Claude Code"
     if v["image_session"]:
         steps.append("Buka sesi Codex baru di 2_Image_Generation/ lalu tempel Prompt 2.")
+    elif agent == "claude":
+        steps.append("Gambar AI: pakai Codex (langganan ChatGPT) di 2_Image_Generation/, atau taruh foto sendiri "
+                     "di 2_Image_Generation/99_Output/1_Clean_Scenes/.")
     if v["video_session"]:
-        steps.append("Buka sesi Codex baru di 3_Video_Animation/ lalu tempel Prompt 3 (boleh bersamaan).")
+        steps.append(f"Buka sesi {app} baru di 3_Video_Animation/ lalu tempel Prompt 3 (boleh bersamaan).")
     return steps
 
 
@@ -311,25 +321,33 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("studio", nargs="?", default=".", help="folder studio (default: folder sekarang)")
     ap.add_argument("--json", action="store_true", help="keluarkan JSON")
+    ap.add_argument("--agent", choices=["auto", "codex", "claude"], default="auto",
+                    help="app yang dicek (default auto: yang punya manifest instalasi)")
     ap.add_argument("--codex-home", default=os.environ.get("CODEX_HOME") or str(Path.home() / ".codex"))
+    ap.add_argument("--claude-home", default=os.environ.get("CLAUDE_CONFIG_DIR") or str(Path.home() / ".claude"))
     ap.add_argument("--no-login-check", action="store_true", help="lewati `codex login status`")
     args = ap.parse_args()
 
     studio = Path(args.studio).expanduser().resolve()
-    codex_home = Path(args.codex_home).expanduser()
+    agent = args.agent
+    if agent == "auto":
+        has = lambda home: (Path(home).expanduser() / "skills" / MANIFEST_NAME).is_file()
+        agent = "codex" if has(args.codex_home) or not has(args.claude_home) else "claude"
+    codex_home = Path(args.codex_home if agent == "codex" else args.claude_home).expanduser()
 
-    tools = check_tools()
-    login = check_login(args.no_login_check)
-    skills, skill_info = check_skills(codex_home)
+    tools = check_tools(agent)
+    login = check_login(args.no_login_check) if agent == "codex" else {
+        "item": "login", "status": "SKIPPED", "detail": "Claude: login dicek oleh aplikasinya sendiri"}
+    skills, skill_info = check_skills(codex_home, agent)
     structure = check_structure(studio)
     brand, brand_found = check_brand(studio)
     disk = disk_row(studio)
-    v = verdicts(tools, login, skills, structure, brand)
-    steps = next_steps(tools, login, skills, structure, brand, v)
+    v = verdicts(tools, login, skills, structure, brand, agent)
+    steps = next_steps(tools, login, skills, structure, brand, v, agent)
 
     if args.json:
         print(json.dumps({
-            "studio": str(studio), "os": f"{platform.system()} {platform.release()}",
+            "studio": str(studio), "agent": agent, "os": f"{platform.system()} {platform.release()}",
             "tools": tools, "login": login, "skills": skills, "skill_info": skill_info,
             "structure": structure, "brand": brand, "brand_files": brand_found, "disk": disk,
             "verdict": v, "next_steps": steps,
@@ -337,8 +355,8 @@ def main() -> int:
         return 0
 
     ok = lambda b: "SIAP" if b else "BELUM SIAP"
-    print(f"# Cek Content Studio\n\nStudio: `{studio}`  \nOS: {platform.system()} {platform.release()} · "
-          f"CODEX_HOME: `{codex_home}`")
+    print(f"# Cek Content Studio ({'Codex' if agent == 'codex' else 'Claude Code'})\n\nStudio: `{studio}`  \n"
+          f"OS: {platform.system()} {platform.release()} · folder skill: `{codex_home / 'skills'}`")
     if skill_info.get("installed_commit"):
         print(f"Skill terpasang dari commit `{skill_info['installed_commit'][:7]}` "
               f"({skill_info.get('installed_at') or '?'})")
@@ -346,7 +364,7 @@ def main() -> int:
     print("\n## Skill\n" + table(skills))
     print("\n## Studio & brand\n" + table(structure + brand))
     print("\n## Ringkasan")
-    print(f"- Sesi gambar (2_Image_Generation): **{ok(v['image_session'])}**")
+    print(f"- Sesi gambar (2_Image_Generation): **{ok(v['image_session']) if agent == 'codex' else 'PAKAI CODEX'}**")
     print(f"- Sesi video (3_Video_Animation): **{ok(v['video_session'])}**")
     print(f"- Brand: **{'ADA' if v['brand'] else 'BELUM ADA'}**")
     if steps:
