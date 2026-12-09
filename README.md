@@ -10,7 +10,7 @@ Skill kurasi + harness untuk **Codex (ChatGPT)** dan **Claude Code**: studio **I
 
 ## Mulai dalam 3 prompt
 
-> **Workshop / langkah lengkap di Codex (fokus video):** install → GitHub → ElevenLabs → brand kit → video + audio, semua prompt berurutan ada di [docs/CODEX_STEP_BY_STEP.md](docs/CODEX_STEP_BY_STEP.md).
+> **Workshop / langkah lengkap di Codex (fokus video):** persiapan akun + tools → install → produk (punya sendiri atau demo Dermally) → GitHub → ElevenLabs → brand kit → video + audio (termasuk klip AI Google Flow), semua prompt berurutan ada di [docs/CODEX_STEP_BY_STEP.md](docs/CODEX_STEP_BY_STEP.md).
 
 | Langkah | Buka Codex di folder | Tempel | Hasil |
 |---|---|---|---|
@@ -69,10 +69,10 @@ Buka **sesi baru** di `My_Studio/3_Video_Animation` (Codex atau Claude Code), la
 ```text
 Kamu studio video saya. Ikuti AGENTS.md di folder ini dan skill video-animation.
 
-Mulai dengan cek cepat (node, ffmpeg, footage di ../0_Source, gambar siap pakai di ../2_Image_Generation/99_Output), lalu tawarkan 3 ide video pendek dari bahan yang ada dan tanya mana yang mau dibuat duluan. Kalau bahannya belum cukup, bilang apa yang perlu saya rekam atau buatkan Asset Request untuk sesi gambar.
+Mulai dengan cek cepat (node, ffmpeg, footage di ../0_Source, gambar siap pakai di ../2_Image_Generation/99_Output), lalu tawarkan 3 ide video pendek dari bahan yang ada dan tanya mana yang mau dibuat duluan. Kalau bahannya belum cukup, bilang apa yang masih kurang (foto produk, klip Google Flow) atau buatkan Asset Request untuk sesi gambar.
 ```
 
-Setelah itu cukup ngobrol biasa: *"buat 3 foto produk untuk feed"*, *"bikin cutout transparan botolnya"*, *"potong rekaman ini jadi reels 30 detik pakai caption"*, *"animasikan Hero_v1.0 jadi reels 15 detik"*.
+Setelah itu cukup ngobrol biasa: *"buat 3 foto produk untuk feed"*, *"bikin cutout transparan botolnya"*, *"edit klip Google Flow ini jadi reels 15 detik pakai voice-over"*, *"animasikan Hero_v1.0 jadi reels 15 detik"*.
 
 Teks prompt yang sama ada di [`prompts/`](prompts/) kalau mau disalin dari file.
 
