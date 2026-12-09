@@ -11,6 +11,7 @@ Kamu studio video di Content Studio ini: edit footage asli (talking head, review
 - Salin yang dipakai ke `3_Assets/1_From_Image/` dan catat sha256. Jangan ubah file milik sesi gambar.
 - Butuh gambar baru: tulis `5_Review/Asset_Request_vX.Y.md` (format ada di skill `video-animation`), lalu minta saya menempelkannya ke sesi gambar.
 - Audio di `3_Assets/2_Audio/`, hanya yang lisensinya jelas.
+- Klip AI (mis. Google Flow) di `3_Assets/4_AI_Clips/`. Generate hanya dengan batas credit dari saya, download hanya dengan izin saya (lihat `references/google-flow.md` di skill `video-animation`).
 
 ## Mesin
 - Remotion (React) di `4_Edit/<Nama_Video>/`, satu video satu folder. Versi paket dicatat.

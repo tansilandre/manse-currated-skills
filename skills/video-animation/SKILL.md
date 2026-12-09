@@ -1,8 +1,8 @@
 ---
 name: video-animation
-description: "Workflow studio video di Codex atau Claude Code: edit footage asli (potong jeda, caption per kata, B-roll, musik) dan animasi dari gambar (Ken Burns, parallax cutout, kinetic text, product reveal) dengan Remotion → stills → render mp4 → QC terukur dengan video_gate.py → final di 99_Output. Pakai di folder 3_Video_Animation, atau saat user minta edit video, bikin reels/TikTok/shorts/iklan video, kasih caption/subtitle, menganimasikan gambar, atau mengubah gambar jadi video."
+description: "Workflow studio video di Codex atau Claude Code: edit footage asli (potong jeda, caption per kata, B-roll, musik) dan animasi dari gambar (Ken Burns, parallax cutout, kinetic text, product reveal) dengan Remotion → stills → render mp4 → QC terukur dengan video_gate.py → final di 99_Output. Pakai di folder 3_Video_Animation, atau saat user minta edit video, bikin reels/TikTok/shorts/iklan video, kasih caption/subtitle, menganimasikan gambar, mengubah gambar jadi video, atau membuat klip AI dari start frame di Google Flow (Veo / Omni, hemat credit di 360p)."
 metadata:
-  version: 2.0.0
+  version: 2.1.0
   works-with: image-generation, video-script-director, product-ads-reel, remotion-video-build, video-qc-checklist, video-release-publish, video-word-timings, video-worktree-hygiene, watch
 ---
 
@@ -17,7 +17,7 @@ Bahasa ke user: Indonesia santai. Angka QC selalu dari file mp4 hasil encode, bu
 1. Baca `AGENTS.md` di folder ini, `../AGENTS.md`, dan Brand Profile terbaru `../1_Brand/Brand_Profile_v*.md`.
 2. Cek alat dan tunjukkan outputnya: `node --version` (≥ 18), `npm --version`, `ffmpeg -version`, `ffprobe -version`.
    Kurang? Sebutkan perintah resmi untuk OS user dan tunggu persetujuan sebelum memasang.
-3. Lihat bahan: footage di `../0_Source/` dan `3_Assets/3_Footage/`, gambar di `../2_Image_Generation/99_Output/` (baca `Handoff_Log.md` kalau ada).
+3. Lihat bahan: footage di `../0_Source/` dan `3_Assets/3_Footage/`, gambar di `../2_Image_Generation/99_Output/` (baca `Handoff_Log.md` kalau ada), klip AI di `3_Assets/4_AI_Clips/`.
 4. Laporkan singkat: alat siap / kurang, jumlah footage dan gambar siap pakai, Brand Profile yang dipakai.
 5. Di Claude Code: Claude tidak bisa membuat gambar AI. Kalau butuh gambar baru, tulis Asset Request untuk sesi Codex, atau pakai foto/footage milik user.
 
@@ -28,6 +28,7 @@ Bahasa ke user: Indonesia santai. Angka QC selalu dari file mp4 hasil encode, bu
 | Product Reveal | 15 s | 1 hero + 1 cutout produk | hook 0–1,5 s, push-in, produk masuk dengan spring, CTA |
 | Ken Burns Story | 15–30 s | 3–5 scene bersih | pan/zoom pelan per scene + kinetic caption per kalimat |
 | Parallax Pop | 8–12 s | plate latar + cutout produk | dua lapis bergerak beda kecepatan, bayangan ikut |
+| AI Shot Reel (Google Flow) | 15 s | 4–5 start frame 9:16 + akses Flow + batas credit | gerak nyata dari model video (busa, tangan, kamera), dirangkai dan diberi teks di Remotion. Lihat `references/google-flow.md` |
 | Ads to Reel | 10–20 s | 3–6 iklan jadi | slide masuk bergantian, highlight klaim, end card |
 | Texture Loop | 6–8 s, loop | 1 detail/tekstur | drift halus, frame terakhir = frame pertama |
 | Talking Head Recut | 30–60 s | 1 rekaman bicara (HP oke) | buang jeda & salah ucap, caption per kata, B-roll dari sesi gambar |
@@ -112,6 +113,8 @@ Taruh hasil final di 2_Image_Generation/99_Output/1_Clean_Scenes/ dan catat di H
 Aturan: tanpa teks di gambar, identitas produk persis packshot, palet Brand Profile.
 ```
 
+Untuk Google Flow, minta jenis "start frame 9:16 (1080x1920)": satu per shot, produk sudah di dalam frame, sepertiga atas kosong.
+
 ## 4. Resep gerak untuk gambar diam
 
 | Gerak | Cara di Remotion | Catatan |
@@ -145,7 +148,8 @@ Aturan footage: jangan potong di tengah kata (pakai batas `start`/`end` dari tra
 
 - Musik/SFX hanya dengan lisensi jelas (catat di `3_Assets/Assets_Log.md`). Tanpa lisensi = tanpa musik.
 - Voice-over hanya kalau Brand Profile menyebut voice dan user punya akses penyedianya; timing kata dengan skill `video-word-timings`.
-- Klip AI image-to-video (mis. dari aplikasi video generator yang user punya) boleh dipakai sebagai bahan: user membuatnya di aplikasi itu, menaruh mp4 di `3_Assets/`, kamu merangkainya. Jangan memakai API berbayar tanpa izin.
+- Klip AI dari **Google Flow**: ikuti `references/google-flow.md` (start frame 9:16 berisi produk asli, draft 360p, batas credit dari user, QC label, upscale 720p per klip). Agent yang punya browser tool boleh menjalankan Flow di tab user setelah user menyebut batas credit. Tanpa browser tool, siapkan bahan + prompt lalu pandu user.
+- Klip dari aplikasi video generator lain: user membuatnya di aplikasi itu, menaruh mp4 di `3_Assets/4_AI_Clips/`, kamu merangkainya. Jangan memakai API berbayar atau credit tanpa izin dan batas yang jelas.
 - Mau meniru gaya video referensi? Tonton dulu dengan skill `watch`, ambil ritme dan struktur, jangan menyalin.
 
 ## 6. Default (dipakai kalau brief tidak menyebut)
@@ -166,6 +170,7 @@ Aturan footage: jangan potong di tengah kata (pakai batas `start`/`end` dari tra
 - Jangan melaporkan "selesai" tanpa angka dari `video_gate.py`.
 - Jangan mengubah file di `../2_Image_Generation/` atau `../0_Source/`.
 - Jangan memakai klaim di luar whitelist Brand Profile.
+- Jangan memakai credit Google Flow (atau layanan berbayar lain) melewati batas yang user sebut, dan jangan download/ekspor dari Flow tanpa izin.
 - Remotion gratis untuk individu dan tim kecil; perusahaan yang lebih besar butuh lisensi (cek https://www.remotion.dev/license). Ingatkan user sekali kalau konteksnya perusahaan.
 
 ## 8. Laporan ke user (setiap gate)
