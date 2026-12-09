@@ -10,10 +10,13 @@ import {
   useVideoConfig,
 } from 'remotion';
 import {BRAND} from './shots';
-import {FOOTAGE, Word} from './footageConfig';
+import {FOOTAGE, Word, footageSeconds} from './footageConfig';
+import {Soundtrack} from './Soundtrack';
+import {AUDIO} from './audioConfig';
+import {FONT} from './brandFont';
 
 // Safe zone 1080x1920 untuk teks: x 120–950, y 246–1620.
-const SAFE = {right: 130, bottom: 300, left: 120};
+const SAFE = {top: 246, right: 130, bottom: 300, left: 120};
 
 type Placed = Word & {outStart: number; outEnd: number; cut: number};
 
@@ -44,17 +47,20 @@ const Captions: React.FC = () => {
   const cutStart = words.findIndex((w) => w.cut === words[activeIndex].cut);
   const groupStart = cutStart + Math.floor((activeIndex - cutStart) / n) * n;
   const group = words.slice(groupStart, groupStart + n).filter((w) => w.cut === words[activeIndex].cut);
+  // Saat B-roll tampil, caption pindah ke atas supaya tidak menutupi produk.
+  const onBroll = FOOTAGE.broll.some((b) => t >= b.at && t < b.at + b.duration);
+  const top = onBroll && FOOTAGE.captionTopOnBroll;
   return (
     <AbsoluteFill
       style={{
-        justifyContent: 'flex-end',
+        justifyContent: top ? 'flex-start' : 'flex-end',
         alignItems: 'center',
-        padding: `0 ${SAFE.right}px ${SAFE.bottom}px ${SAFE.left}px`,
+        padding: top ? `${SAFE.top}px ${SAFE.right}px 0 ${SAFE.left}px` : `0 ${SAFE.right}px ${SAFE.bottom}px ${SAFE.left}px`,
       }}
     >
       <div
         style={{
-          fontFamily: BRAND.fontFamily,
+          fontFamily: FONT,
           fontSize: 74,
           fontWeight: 800,
           textAlign: 'center',
@@ -104,6 +110,7 @@ export const Footage: React.FC = () => {
             <OffthreadVideo
               src={staticFile(FOOTAGE.file)}
               startFrom={Math.round(cut.from * fps)}
+              volume={AUDIO.footageVolume}
               style={{width: '100%', height: '100%', objectFit: 'cover'}}
             />
           </Sequence>
@@ -115,6 +122,7 @@ export const Footage: React.FC = () => {
         </Sequence>
       ))}
       <Captions />
+      <Soundtrack totalFrames={Math.round(footageSeconds() * fps)} />
     </AbsoluteFill>
   );
 };

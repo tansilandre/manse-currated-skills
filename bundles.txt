@@ -1,6 +1,6 @@
 # Bundle -> skills. Dipakai install.sh / install.ps1 untuk opsi --only / -Only.
 # "core" selalu ikut terpasang. Tanpa --only, semua folder di skills/ dipasang.
-core: studio-setup workplace-tidy prior-artifact-recovery brandkit copywriting
+core: studio-setup workplace-tidy prior-artifact-recovery brandkit copywriting brand-kit-builder
 image: image-generation image-editing visual-reference-sourcing generate-prompt-image-codex generate-actual-image-codex
 video: video-animation video-studio-ops video-script-director remotion-video-build video-qc-checklist video-release-publish product-ads-reel video-word-timings video-worktree-hygiene watch
 research: market-research product-research synthetic-buyer-panel

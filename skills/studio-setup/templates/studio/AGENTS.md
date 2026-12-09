@@ -18,6 +18,7 @@ Bahasa kerja: Indonesia santai, laporan faktual. Setiap "sudah" harus ada buktin
 - Reference = panduan gaya saja. Scene selalu dibuat baru. Identitas produk (bentuk, label, warna, proporsi) persis seperti packshot.
 - Klaim produk hanya dari whitelist di Brand Profile. Klaim lain ditandai "butuh sumber", tidak dipakai diam-diam.
 - Minta izin dulu sebelum memasang software sistem, memakai API berbayar, atau mengirim/memposting apa pun keluar.
+- API key (mis. `ELEVENLABS_API_KEY`) hanya disimpan di `.env` di root studio. Jangan dicetak, disalin ke file lain, atau dikirim ke mana pun.
 - File sementara tidak ditaruh di root. Root hanya berisi folder bernomor, `AGENTS.md`, dan `README.md`.
 
 ## Alur antar sesi

@@ -1,8 +1,8 @@
 ---
 name: video-animation
-description: "Workflow studio video di Codex atau Claude Code: edit footage asli (potong jeda, caption per kata, B-roll, musik) dan animasi dari gambar (Ken Burns, parallax cutout, kinetic text, product reveal) dengan Remotion → stills → render mp4 → QC terukur dengan video_gate.py → final di 99_Output. Pakai di folder 3_Video_Animation, atau saat user minta edit video, bikin reels/TikTok/shorts/iklan video, kasih caption/subtitle, menganimasikan gambar, mengubah gambar jadi video, atau membuat klip AI dari start frame di Google Flow (Veo / Omni, hemat credit di 360p)."
+description: "Workflow studio video di Codex atau Claude Code: edit footage asli (potong jeda, caption per kata, B-roll) dan animasi dari gambar (Ken Burns, parallax cutout, kinetic text, product reveal) dengan Remotion, audio dari ElevenLabs (voice-over, musik, SFX, transkrip) → stills → render mp4 → QC terukur dengan video_gate.py → final di 99_Output. Pakai di folder 3_Video_Animation, atau saat user minta edit video, bikin reels/TikTok/shorts/iklan video, kasih caption/subtitle, voice-over atau musik, menganimasikan gambar, mengubah gambar jadi video, atau membuat klip AI dari start frame di Google Flow (Veo / Omni, hemat credit di 360p)."
 metadata:
-  version: 2.1.0
+  version: 2.2.0
   works-with: image-generation, video-script-director, product-ads-reel, remotion-video-build, video-qc-checklist, video-release-publish, video-word-timings, video-worktree-hygiene, watch
 ---
 
@@ -15,7 +15,7 @@ Bahasa ke user: Indonesia santai. Angka QC selalu dari file mp4 hasil encode, bu
 ## 0. Sebelum mulai (sekali per sesi)
 
 1. Baca `AGENTS.md` di folder ini, `../AGENTS.md`, dan Brand Profile terbaru `../1_Brand/Brand_Profile_v*.md`.
-2. Cek alat dan tunjukkan outputnya: `node --version` (≥ 18), `npm --version`, `ffmpeg -version`, `ffprobe -version`.
+2. Cek alat dan tunjukkan outputnya: `node --version` (≥ 18), `npm --version`, `ffmpeg -version`, `ffprobe -version`. Audio: cek akses ElevenLabs (`scripts/elevenlabs_audio.py quota`, key dari `.env`) atau MCP ElevenLabs; detail di `references/elevenlabs-audio.md`.
    Kurang? Sebutkan perintah resmi untuk OS user dan tunggu persetujuan sebelum memasang.
 3. Lihat bahan: footage di `../0_Source/` dan `3_Assets/3_Footage/`, gambar di `../2_Image_Generation/99_Output/` (baca `Handoff_Log.md` kalau ada), klip AI di `3_Assets/4_AI_Clips/`.
 4. Laporkan singkat: alat siap / kurang, jumlah footage dan gambar siap pakai, Brand Profile yang dipakai.
@@ -58,7 +58,7 @@ Tandai shot yang butuh gambar baru.
 ### Langkah 3 — Bahan → `3_Assets/`
 - Salin gambar terpilih dari `../2_Image_Generation/99_Output/` ke `3_Assets/1_From_Image/` (jangan ubah aslinya). Catat sumber + sha256 di `3_Assets/Assets_Log.md`.
 - Gambar kurang? Tulis `5_Review/Asset_Request_<Nama>_vX.Y.md` (format bagian 3) dan minta user menempelkannya ke sesi gambar. Sambil menunggu, kerjakan shot lain.
-- Audio di `3_Assets/2_Audio/` hanya kalau lisensinya jelas (catat sumber + lisensi).
+- Audio di `3_Assets/2_Audio/`: voice-over, musik, dan SFX dari ElevenLabs (`references/elevenlabs-audio.md`), atau file lain yang lisensinya jelas (catat sumber + lisensi).
 
 ### Langkah 4 — Build Remotion → `4_Edit/<Nama>/`
 - Satu video = satu folder project. Starter lengkap dan perintahnya ada di `references/remotion-starter.md`.
@@ -88,6 +88,7 @@ python3 "${CODEX_HOME:-$HOME/.codex}/skills/video-animation/scripts/video_gate.p
 Windows: `py "$env:USERPROFILE\.codex\skills\video-animation\scripts\video_gate.py" ...`
 Opsi: `--size 1080x1920 --fps 30 --duration 15 --lufs -18 --tp -1` (default sudah begitu), `--no-audio-ok` kalau video memang tanpa suara.
 Script mengukur ukuran, fps, durasi, codec, pix_fmt, audio, loudness (LUFS) + true peak, frame hitam, segmen beku, gerak per 0,2 detik (MAD@5fps), ekor beku, dan sha256.
+Loudness FAIL? Master audionya ke file versi baru dengan `scripts/master_audio.py` (dua pass loudnorm, video disalin apa adanya), lalu gate lagi.
 Lengkapi dengan checklist manual skill `video-qc-checklist` (teks, ejaan, klaim, sinkron suara).
 
 **GATE 3:** tunjukkan tabel gate + render, tunggu "oke".
@@ -133,21 +134,21 @@ Gambar 1024×1536 diskalakan ke 1080×1920 (cover). Untuk zoom besar, minta gamb
 Starter punya komposisi kedua, `Footage` (`src/Footage.tsx` + `src/footageConfig.ts`): memakai bagian footage yang dipilih saja, caption per kata yang sinkron dengan ucapan, dan sisipan B-roll gambar. Footage horizontal otomatis di-crop jadi 9:16.
 
 1. **Footage:** file asli tetap di `../0_Source/` (hanya dibaca). Salin ke `4_Edit/<Nama>/public/talk.mp4`. Cek dulu: `ffprobe` (durasi, fps, resolusi, ada audio).
-2. **Transkrip per kata:** ikuti skill `video-word-timings` (whisper.cpp). Hasilnya daftar `{text, start, end}` dalam detik dari file sumber. Koreksi nama brand/produk sesuai Brand Profile.
+2. **Transkrip per kata:** `scripts/elevenlabs_audio.py stt` (ElevenLabs speech-to-text, paling cepat), atau skill `video-word-timings` (whisper.cpp, offline). Hasilnya daftar `{text, start, end}` dalam detik dari file sumber. Koreksi nama brand/produk sesuai Brand Profile.
 3. **Pilih bagian yang dipakai:** dari transkrip, tulis `cuts` (buang jeda > 0,4 s, "eee", take yang salah). Tunjukkan daftar potongan + kalimatnya ke user sebagai bagian dari Gate 1.
 4. **Isi `src/footageConfig.ts`:** `file`, `cuts`, `words`, `broll` (gambar dari `3_Assets/1_From_Image/`, waktu di video hasil), `captionWords` (2–4).
 5. **Stills** di momen caption, setiap B-roll, dan tiap sambungan potongan (Gate 2), lalu **render**:
    ```bash
    npx remotion render src/index.ts Footage ../../5_Review/renders/<Nama>_vX.Y.mp4 --codec=h264
    ```
-6. **QC** dengan `video_gate.py`. Footage asli sering terlalu pelan/keras: kalau LUFS di luar target, normalisasi audio footage dulu (lihat `video-word-timings` atau `ffmpeg -af loudnorm`) lalu render versi baru.
+6. **QC** dengan `video_gate.py`. Footage asli sering terlalu pelan/keras: kalau LUFS di luar target, master hasil render dengan `scripts/master_audio.py` ke versi baru.
 
 Aturan footage: jangan potong di tengah kata (pakai batas `start`/`end` dari transkrip), satu teks di layar dalam satu waktu, B-roll tidak menutupi momen wajah yang penting (hook dan CTA).
 
 ## 5. Audio, voice, klip AI
 
-- Musik/SFX hanya dengan lisensi jelas (catat di `3_Assets/Assets_Log.md`). Tanpa lisensi = tanpa musik.
-- Voice-over hanya kalau Brand Profile menyebut voice dan user punya akses penyedianya; timing kata dengan skill `video-word-timings`.
+- **Voice-over, musik, SFX, transkrip: ElevenLabs.** Ikuti `references/elevenlabs-audio.md` (script `elevenlabs_audio.py`, mix di `src/audioConfig.ts` dengan ducking otomatis, mastering `master_audio.py`). Voice dari Brand Profile; kalau belum ada, tawarkan 2–3 voice dan tanya. Generate hanya yang diminta, laporkan credit.
+- Musik/SFX dari sumber lain hanya dengan lisensi jelas (catat di `3_Assets/Assets_Log.md`). Tanpa lisensi = tanpa musik.
 - Klip AI dari **Google Flow**: ikuti `references/google-flow.md` (start frame 9:16 berisi produk asli, draft 360p, batas credit dari user, QC label, upscale 720p per klip). Agent yang punya browser tool boleh menjalankan Flow di tab user setelah user menyebut batas credit. Tanpa browser tool, siapkan bahan + prompt lalu pandu user.
 - Klip dari aplikasi video generator lain: user membuatnya di aplikasi itu, menaruh mp4 di `3_Assets/4_AI_Clips/`, kamu merangkainya. Jangan memakai API berbayar atau credit tanpa izin dan batas yang jelas.
 - Mau meniru gaya video referensi? Tonton dulu dengan skill `watch`, ambil ritme dan struktur, jangan menyalin.
