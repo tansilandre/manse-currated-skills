@@ -77,7 +77,7 @@ Untuk yang belum ada, tunjukkan perintah install resmi untuk OS saya (macOS: Hom
 | Pilihan | Siapkan |
 |---|---|
 | **A. Produk sendiri** | Logo (PNG, latar transparan kalau ada), 2–5 foto produk (latar polos lebih baik), guideline atau link website/Instagram kalau ada |
-| **B. Produk demo Dermally** | Download **Dermally Demo Pack** dari folder Materi workshop (link/QR dari fasilitator), lalu unzip. Isinya foto produk + guideline, scene siap pakai, start frame + prompt Google Flow, dan klip Flow contoh. Untuk latihan saja, jangan diposting sebagai konten resmi Dermally |
+| **B. Produk demo Dermally** | Download **Dermally Demo Pack** dari folder Materi workshop (link/QR dari fasilitator), lalu unzip. Isinya foto produk + guideline, scene siap pakai, brand kit siap pakai, start frame + prompt Google Flow, klip Flow contoh, audio contoh, dan semua prompt versi Dermally (isian `[kurung]` sudah diisi). Untuk latihan saja, jangan diposting sebagai konten resmi Dermally |
 
 ---
 
@@ -100,7 +100,7 @@ Siapkan Content Studio (fokus video) di folder ini, pakai repo https://github.co
 
 Taruh bahanmu ke folder `0_Source` di studio:
 - **Produk sendiri:** salin logo, foto produk, dan guideline ke `0_Source`.
-- **Dermally:** pindahkan folder hasil unzip `Dermally_Demo_Pack_v1.1` ke dalam `0_Source`.
+- **Dermally:** pindahkan folder hasil unzip `Dermally_Demo_Pack_v2.0` ke dalam `0_Source`.
 
 ```text
 Masukkan bahan produk ke studio.
@@ -127,6 +127,8 @@ Sambungkan GitHub ke Codex.
 
 Cara utama: **API key di file `.env`** (sudah diuji untuk voice-over, musik, SFX, transkrip). Ambil key di elevenlabs.io → Developers → API Keys.
 
+**Tidak punya akun ElevenLabs?** Lewati langkah ini. Audio contoh dari Dermally Demo Pack sudah ada di `3_Video_Animation/3_Assets/2_Audio` (langkah 2). Di prompt video (6 atau 7b), tambahkan: *Jangan generate audio baru, pakai audio contoh di 3_Assets/2_Audio.*
+
 ```text
 Sambungkan ElevenLabs untuk suara video.
 1. Cek file .env di root studio ini tanpa menampilkan isinya (cukup nama variabelnya). Kalau sudah ada ELEVENLABS_API_KEY atau ELEVENLABS_APIKEY yang terisi, lanjut ke langkah 3.
@@ -139,6 +141,8 @@ Sambungkan ElevenLabs untuk suara video.
 ✓ Berhasil kalau: muncul sisa credit dan daftar voice. Cek studio menulis "audio ElevenLabs: OK".
 
 ## 5. Bikin brand kit
+
+**Pakai Dermally dan waktu mepet?** Brand kit siap pakai dari Demo Pack sudah disalin ke `1_Brand` di langkah 2. Langkah ini boleh dilewati.
 
 ```text
 Bikin brand kit untuk [nama brand, mis. Dermally] pakai skill brand-kit-builder.
@@ -255,6 +259,8 @@ MCP ElevenLabs di Claude (opsional): Customize → Connectors → Add custom con
 | ElevenLabs gagal | Cek `.env` di root studio berisi `ELEVENLABS_API_KEY=...`, buka sesi baru. Jangan tempel key di chat |
 | Plugin GitHub tidak ada | Pakai GitHub CLI: `gh auth login --web` |
 | Credit Flow habis / tidak ada | Pakai klip contoh dari Dermally Demo Pack (`4_Klip_Flow_Contoh`) |
+| Tidak punya akun ElevenLabs | Pakai audio contoh dari Dermally Demo Pack (`6_Audio_Contoh`), lewati langkah 4 |
+| Bingung isi `[kurung]` | Buka `Prompt_Versi_Dermally_v1.0.md` di Demo Pack: semua prompt sudah diisi |
 | Label produk di klip Flow blur | Normal di 360p. Minta: "tempel packshot asli di atas shot itu" |
 | Render pertama lama | Remotion download browser sekali (±1–2 menit) |
 | Loudness FAIL di gate | Minta: "master audio ke versi baru pakai master_audio.py, lalu gate lagi" |
