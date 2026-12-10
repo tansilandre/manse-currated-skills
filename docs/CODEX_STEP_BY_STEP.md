@@ -15,6 +15,8 @@ Fokus: **video** (animasi dari foto produk, klip AI Google Flow, voice-over, mus
 | 8 | Revisi | sesi yang sama | bebas |
 | B | Bonus: gambar AI | **sesi baru** di `2_Image_Generation` | bebas |
 
+Pakai Claude Code? Semua prompt sama, kecuali Prompt 1 dan 3: lihat [Jalur Claude Code](#jalur-claude-code-yang-beda-cuma-2-prompt).
+
 Kenapa install dulu: brand kit dibuat oleh skill `brand-kit-builder`, jadi skill harus terpasang sebelum langkah 5.
 Codex akan sering minta izin (akses internet, menulis ke folder skill, install tools). Baca, lalu **Approve** kalau memang sesuai yang kamu minta.
 
@@ -213,6 +215,33 @@ Kamu studio Image Generation saya. Ikuti AGENTS.md di folder ini dan skill image
 Cek cepat (tool image_gen, Brand Profile, foto produk), lalu tawarkan 3 ide gambar untuk video saya (scene tanpa teks + cutout produk transparan). Simpan yang saya setujui ke 99_Output dan catat di Handoff_Log.
 ```
 Gambar yang disetujui bisa dipakai sesi video (langkah 6) dan jadi start frame Google Flow (langkah 7).
+
+---
+
+## Jalur Claude Code: yang beda cuma 2 prompt
+
+Pakai Claude Desktop (tab Code) atau Claude Code. Prompt 0, 2, 4, 5, 6, 7 dan 8 sama persis. Gambar AI (B) hanya di Codex; di jalur Claude pakai foto sendiri atau scene dari Dermally Demo Pack.
+
+**Prompt 1 (versi Claude)**
+```text
+Siapkan Content Studio (fokus video) di folder ini, pakai repo https://github.com/tansilandre/manse-currated-skills.
+
+1. Pasang skill + harness ke Claude Code di komputer ini dan bangun studio di folder ini dengan installer resmi. Pilih perintah sesuai OS saya, dan minta izin kalau perlu:
+   - macOS / Linux: curl -fsSL https://raw.githubusercontent.com/tansilandre/manse-currated-skills/main/install.sh | bash -s -- --agent claude --studio .
+   - Windows: $s = irm https://raw.githubusercontent.com/tansilandre/manse-currated-skills/main/install.ps1; & ([scriptblock]::Create($s)) -Agent claude -Studio .
+2. Jalankan cek studio dari skill studio-setup (~/.claude/skills/studio-setup/scripts/check_studio.py --agent claude) dan tunjukkan tabelnya. Kalau Node.js atau ffmpeg belum ada, tawarkan perintah install resmi untuk OS saya dan tunggu persetujuan.
+3. Jangan bikin brand kit atau video dulu. Itu langkah berikutnya.
+```
+
+**Prompt 3 (versi Claude)**
+```text
+Sambungkan GitHub ke Claude.
+1. Cek apakah GitHub sudah tersambung sebagai connector. Kalau belum, pandu saya lewat Customize → Connectors → GitHub, lalu login di browser.
+2. Kalau connector tidak tersedia, pakai GitHub CLI: cek `gh --version`, tawarkan cara install kalau belum ada, lalu `gh auth login --web`.
+3. Tes: tampilkan 5 file teratas di repo tansilandre/manse-currated-skills.
+```
+
+MCP ElevenLabs di Claude (opsional): Customize → Connectors → Add custom connector → URL `https://api.elevenlabs.io/v1/mcp`, lalu login. Cara utama tetap API key di `.env` (Prompt 4).
 
 ---
 
